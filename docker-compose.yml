@@ -1,0 +1,42 @@
+services:
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"        # visit localhost:8080 in browser
+    depends_on:
+      - backend
+
+  backend:
+    build: ./backend
+    ports:
+      - "3000:3000"
+    environment:
+      - COMPUTE_URL=http://compute:5001   # internal docker network
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_NAME=grace
+      - DB_USER=grace_user
+      - DB_PASSWORD=grace_pass
+    depends_on:
+      - compute
+      - postgres
+
+  compute:
+    build: ./compute
+    ports:
+      - "5001:5001"
+    # NOT exposed to internet, only backend talks to it
+
+  postgres:
+    image: postgis/postgis:16-3.4   # official PostGIS image, no Dockerfile needed
+    environment:
+      - POSTGRES_DB=grace
+      - POSTGRES_USER=grace_user
+      - POSTGRES_PASSWORD=grace_pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+volumes:
+  pgdata:   # persists your database between restarts

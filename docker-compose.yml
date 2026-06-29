@@ -15,9 +15,9 @@ services:
       - COMPUTE_URL=http://compute:5001   # internal docker network
       - DB_HOST=postgres
       - DB_PORT=5432
-      - DB_NAME=grace
-      - DB_USER=grace_user
-      - DB_PASSWORD=grace_pass
+      - DB_NAME=waves
+      - DB_USER=waves_user
+      - DB_PASSWORD=waves_pass
     depends_on:
       - compute
       - postgres
@@ -31,9 +31,9 @@ services:
   postgres:
     image: postgis/postgis:16-3.4   # official PostGIS image, no Dockerfile needed
     environment:
-      - POSTGRES_DB=grace
-      - POSTGRES_USER=grace_user
-      - POSTGRES_PASSWORD=grace_pass
+      - POSTGRES_DB=waves
+      - POSTGRES_USER=waves_user
+      - POSTGRES_PASSWORD=waves_pass
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql

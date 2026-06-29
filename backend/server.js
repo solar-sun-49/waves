@@ -10,5 +10,5 @@ app.get('/health', (req, res) => {
 })
 
 app.listen(3000, () => {
-  console.log('GRACE backend running on port 3000')
+  console.log('WAVES backend running on port 3000')
 })

@@ -1,18 +1,16 @@
 services:
 
-  frontend:
-    build: ./frontend
+  compute:
+    build: ./compute
     ports:
-      - "8080:80"        # visit localhost:8080 in browser
-    depends_on:
-      - backend
+      - "5001:5001"
 
   backend:
     build: ./backend
     ports:
       - "3000:3000"
     environment:
-      - COMPUTE_URL=http://compute:5001   # internal docker network
+      - COMPUTE_URL=http://compute:5001
       - DB_HOST=postgres
       - DB_PORT=5432
       - DB_NAME=waves
@@ -22,21 +20,16 @@ services:
       - compute
       - postgres
 
-  compute:
-    build: ./compute
-    ports:
-      - "5001:5001"
-    # NOT exposed to internet, only backend talks to it
-
   postgres:
-    image: postgis/postgis:16-3.4   # official PostGIS image, no Dockerfile needed
+    image: postgis/postgis:16-3.4
     environment:
       - POSTGRES_DB=waves
       - POSTGRES_USER=waves_user
       - POSTGRES_PASSWORD=waves_pass
+    ports:
+      - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
 
 volumes:
-  pgdata:   # persists your database between restarts
+  pgdata:

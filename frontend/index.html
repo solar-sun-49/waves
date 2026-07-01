@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WAVES — Water Availability & Recharge Viability Estimation System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: linear-gradient(135deg, #f0f7ff 0%, #e0f2fe 100%);
+        }
+        .hidden-element { display: none !important; }
+        .wave-bg {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%230284c7' fill-opacity='0.05' d='M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,123.3C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
+            background-position: bottom;
+            background-repeat: no-repeat;
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 wave-bg flex flex-col">
+
+    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-xs px-6 py-4 flex flex-wrap items-center justify-between">
+        <div class="flex items-center space-x-3">
+            <div class="bg-gradient-to-br from-blue-600 via-sky-500 to-emerald-500 text-white p-2.5 rounded-2xl shadow-lg shadow-blue-500/20">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19.457 15.143a5.586 5.586 0 01-4.457 4.857 5.586 5.586 0 01-5.714-3A5.602 5.602 0 013 12c0-3.3 4-8 4-8s4 4.7 4 8a3 3 0 006 0c0-1.5-.75-3.5-2-4.5 3.5 1 4.457 4.643 4.457 7.643z" />
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center space-x-2">
+                    <span class="text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-sky-600 to-emerald-600">WAVES</span>
+                    <span class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2 py-0.5 rounded-md border border-blue-100 uppercase tracking-widest">Platform v1.0</span>
+                </div>
+                <p id="txt-subtitle" class="text-xs font-semibold text-sky-700/80 hidden sm:block">Water Availability & Recharge Viability Estimation System</p>
+            </div>
+        </div>
+
+        <div class="flex items-center space-x-1.5 mt-2 sm:mt-0 bg-sky-50/80 p-1 rounded-xl border border-sky-100">
+            <button id="btn-lang-en" onclick="switchLanguage('en')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-xs transition-all cursor-pointer">English</button>
+            <button id="btn-lang-hi" onclick="switchLanguage('hi')" class="px-3 py-1.5 text-xs font-bold rounded-lg text-sky-700 hover:bg-sky-100 transition-all cursor-pointer">हिन्दी</button>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto w-full p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 flex-1 items-start">
+        
+        <div class="lg:col-span-5 bg-white/80 backdrop-blur-md rounded-2xl border border-sky-100 shadow-md p-6 space-y-6">
+            <form id="calculator-form" onsubmit="processComputation(event)" class="space-y-6">
+                
+                <div>
+                    <div class="flex items-center space-x-2 mb-3 border-b border-sky-50 pb-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                        </svg>
+                        <h3 id="lbl-sec-personal" class="text-xs font-bold uppercase tracking-wider text-sky-800">Personal Details</h3>
+                    </div>
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label id="lbl-name" class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+                            <input type="text" id="input-name" required class="w-full px-3 py-2 bg-sky-50/30 border border-sky-100 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 transition-all" placeholder="Rajesh Kumar">
+                        </div>
+                        <div>
+                            <label id="lbl-dwellers" class="block text-xs font-semibold text-slate-600 mb-1">Number of Dwellers</label>
+                            <div class="relative">
+                                <input type="number" id="input-dwellers" required min="1" class="w-full pl-3 pr-8 py-2 bg-sky-50/30 border border-sky-100 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 transition-all" placeholder="4">
+                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs">💧</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center space-x-2 mb-3 border-b border-sky-50 pb-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                        </svg>
+                        <h3 id="lbl-sec-property" class="text-xs font-bold uppercase tracking-wider text-sky-800">Property Details</h3>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label id="lbl-roof" class="block text-xs font-semibold text-slate-600 mb-1">Roof Area (sq. m)</label>
+                            <input type="number" id="input-roof" required min="5" class="w-full px-3 py-2 bg-sky-50/30 border border-sky-100 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 transition-all" placeholder="120">
+                        </div>
+                        <div>
+                            <label id="lbl-space" class="block text-xs font-semibold text-slate-600 mb-1">Available Space (sq. m)</label>
+                            <input type="number" id="input-space" required min="0" class="w-full px-3 py-2 bg-sky-50/30 border border-sky-100 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 transition-all" placeholder="35">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center space-x-2 mb-3 border-b border-sky-50 pb-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                        </svg>
+                        <h3 id="lbl-sec-location" class="text-xs font-bold uppercase tracking-wider text-sky-800">Location & Geolocation</h3>
+                    </div>
+                    <div class="relative w-full h-40 bg-gradient-to-b from-sky-100/40 to-blue-50/40 border border-dashed border-sky-200 rounded-xl overflow-hidden flex flex-col items-center justify-center text-center p-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 text-blue-600 mb-1.5 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                        </svg>
+                        <span id="lbl-map-placeholder" class="text-xs font-bold text-slate-700">Map Picker Placeholder Layer</span>
+                        <span class="text-[10px] text-sky-600 font-medium mt-1">CGWB Aquifer Basin Grid Node #245</span>
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-submit" class="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-sky-600 text-white font-bold text-sm rounded-xl shadow-md shadow-blue-500/10 hover:brightness-110 transition-all cursor-pointer flex items-center justify-center space-x-2">
+                    <span>Calculate Feasibility</span>
+                    <span class="text-base">🌊</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="lg:col-span-7">
+            
+            <div id="panel-empty" class="h-full min-h-[440px] flex flex-col items-center justify-center text-center p-8 bg-white/60 backdrop-blur-md border border-sky-100 border-dashed rounded-2xl shadow-xs">
+                <span class="text-4xl mb-3 animate-pulse">💧</span>
+                <h3 id="lbl-empty-title" class="text-base font-bold text-sky-900">No Computational Assessment Triggered</h3>
+                <p id="lbl-empty-body" class="text-xs text-slate-500 mt-1 max-w-xs font-medium">Input your property dimensions and execute the query matrix to compute your local aquifer harvesting runoff potential metrics.</p>
+            </div>
+
+            <div id="panel-loading" class="hidden-element h-full min-h-[440px] flex flex-col items-center justify-center p-8 bg-white/80 rounded-2xl border border-sky-100 space-y-4">
+                <div class="relative w-14 h-14">
+                    <div class="absolute inset-0 border-4 border-sky-200 rounded-full"></div>
+                    <div class="absolute inset-0 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
+                </div>
+                <p id="lbl-loading" class="text-xs font-bold text-sky-800 animate-pulse">Running WAVES Sizing Engine...</p>
+            </div>
+
+            <div id="panel-results" class="hidden-element space-y-6">
+                <div class="bg-white border border-sky-100 rounded-2xl shadow-xl overflow-hidden">
+                    
+                    <div class="bg-gradient-to-r from-blue-700 via-sky-600 to-teal-600 p-6 text-white relative">
+                        <div class="absolute top-4 right-4 text-3xl opacity-20">🌊</div>
+                        <h2 id="lbl-res-header" class="text-lg font-extrabold tracking-wide">WAVES Feasibility Report Summary</h2>
+                        <p class="text-xs text-sky-100/90 mt-1 font-medium"><span id="lbl-res-sub">Generated for</span> <b id="out-user-name" class="underline decoration-sky-300">User</b></p>
+                    </div>
+
+                    <div class="p-6 space-y-6">
+                        
+                        <div>
+                            <h4 id="lbl-sec-aquifer" class="text-xs font-bold uppercase tracking-wider text-sky-800 mb-3 flex items-center">
+                                <span class="inline-block p-1 bg-sky-100 text-sky-700 rounded-md mr-2 text-[10px]">📊</span>Aquifer & Groundwater Profile
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div class="bg-sky-50/50 p-3 rounded-xl border border-sky-100/40">
+                                    <span id="lbl-out-aq" class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Principal Aquifer</span>
+                                    <span id="out-aquifer" class="text-xs font-bold text-slate-800 block mt-1">Weathered Basalt</span>
+                                </div>
+                                <div class="bg-sky-50/50 p-3 rounded-xl border border-sky-100/40">
+                                    <span id="lbl-out-gw" class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Groundwater Depth</span>
+                                    <span id="out-gwdepth" class="text-xs font-bold text-blue-700 block mt-1">14.2 mbgl</span>
+                                </div>
+                                <div class="bg-sky-50/50 p-3 rounded-xl border border-sky-100/40">
+                                    <span id="lbl-out-rf" class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Annual Rainfall Index</span>
+                                    <span id="out-rainfall" class="text-xs font-bold text-slate-800 block mt-1">1,150 mm</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-gradient-to-r from-sky-50 to-blue-50 rounded-xl p-4 border border-sky-100 flex items-start space-x-3.5 shadow-xs">
+                            <div class="p-2.5 bg-blue-600 text-white rounded-xl text-xs font-black shadow-sm shadow-blue-500/20">Q</div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between">
+                                    <h4 id="lbl-out-ro-title" class="text-xs font-bold text-blue-950">Runoff Potential</h4>
+                                    <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">Highly Feasible</span>
+                                </div>
+                                <p id="out-runoff" class="text-xl font-black text-blue-700 mt-1">0.00 m³</p>
+                                <p class="text-[9px] text-slate-400 font-semibold mt-1">Empirical Equation Yield: $Q = C \times A \times R$ (Hydrologic System Verification)</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 id="lbl-sec-structure" class="text-xs font-bold uppercase tracking-wider text-sky-800 mb-3 flex items-center">
+                                <span class="inline-block p-1 bg-sky-100 text-sky-700 rounded-md mr-2 text-[10px]">🏗️</span>Recommended Recharge Structure
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div class="border border-sky-100 bg-white p-4 rounded-xl shadow-xs">
+                                    <span id="lbl-out-st" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Structure Type</span>
+                                    <span id="out-struct-type" class="text-sm font-extrabold text-slate-800 mt-1 block">-</span>
+                                </div>
+                                <div class="border border-sky-100 bg-white p-4 rounded-xl shadow-xs">
+                                    <span id="lbl-out-dim" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Recommended Dimensions</span>
+                                    <span id="out-struct-dims" class="text-xs font-mono font-bold text-sky-700 mt-1 block bg-sky-50 p-1.5 rounded-md border border-sky-100/50">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h4 id="lbl-sec-cost" class="text-xs font-bold uppercase tracking-wider text-sky-800 mb-3 flex items-center">
+                                <span class="inline-block p-1 bg-sky-100 text-sky-700 rounded-md mr-2 text-[10px]">💰</span>Cost-Benefit Projections
+                            </h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div class="bg-slate-900 text-white p-3 rounded-xl border border-slate-800 shadow-sm">
+                                    <span id="lbl-out-c1" class="block text-[9px] text-slate-400 font-bold uppercase tracking-wider">Estimated Setup Cost</span>
+                                    <span id="out-cost-setup" class="text-base font-black tracking-tight block mt-1 text-sky-400">-</span>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-sky-100 shadow-xs">
+                                    <span id="lbl-out-c2" class="block text-[9px] text-slate-400 font-bold uppercase tracking-wider">Savings / Year</span>
+                                    <span id="out-cost-savings" class="text-base font-extrabold text-emerald-600 block mt-1">-</span>
+                                </div>
+                                <div class="bg-white p-3 rounded-xl border border-sky-100 shadow-xs">
+                                    <span id="lbl-out-c3" class="block text-[9px] text-slate-400 font-bold uppercase tracking-wider">Payback Period</span>
+                                    <span id="out-cost-payback" class="text-base font-extrabold text-slate-700 block mt-1">-</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <button onclick="alert('Invoking ReportLab Engine PDF Microservice via REST Router Gateway...')" class="w-full flex items-center justify-center space-x-2 py-3 bg-white border border-sky-200 text-sky-700 rounded-xl font-bold text-sm hover:bg-sky-50 shadow-md shadow-sky-100/50 transition-all cursor-pointer">
+                    <span>📄</span>
+                    <span id="lbl-download-btn">Download Full PDF Report</span>
+                </button>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        let currentLang = 'en';
+
+        const dictionary = {
+            en: {
+                subtitle: "Water Availability & Recharge Viability Estimation System",
+                secPersonal: "Personal Details",
+                name: "Full Name",
+                dwellers: "Number of Dwellers",
+                secProperty: "Property Details",
+                roof: "Roof Area (sq. meters)",
+                space: "Available Open Space (sq. meters)",
+                secLocation: "Location & Geolocation",
+                mapPlaceholder: "Map Picker Placeholder Layer",
+                submitBtn: "Calculate Feasibility 🌊",
+                loading: "Running WAVES Sizing Engine...",
+                emptyTitle: "No Computational Assessment Triggered",
+                emptyBody: "Input your property dimensions and execute the query matrix to compute your local aquifer harvesting runoff potential metrics.",
+                resHeader: "WAVES Feasibility Report Summary",
+                resSub: "Generated for",
+                secAquifer: "Aquifer & Groundwater Profile",
+                outAq: "Principal Aquifer",
+                outGw: "Groundwater Depth",
+                outRf: "Annual Rainfall Index",
+                outRoTitle: "Runoff Potential",
+                secStructure: "Recommended Recharge Structure",
+                outSt: "Structure Type",
+                outDim: "Recommended Dimensions",
+                secCost: "Cost-Benefit Projections",
+                outC1: "Estimated Setup Cost",
+                outC2: "Savings / Year",
+                outC3: "Payback Period",
+                downloadBtn: "Download Full PDF Report"
+            },
+            hi: {
+                subtitle: "जल उपलब्धता और पुनर्भरण व्यवहार्यता अनुमान प्रणाली",
+                secPersonal: "व्यक्तिगत विवरण",
+                name: "पूरा नाम",
+                dwellers: "रहने वालों की संख्या",
+                secProperty: "संपत्ति का विवरण",
+                roof: "छत का क्षेत्रफल (वर्ग मीटर)",
+                space: "उपलब्ध खुली जगह (वर्ग मीटर)",
+                secLocation: "स्थान और भू-स्थान",
+                mapPlaceholder: "मानचित्र चयनकर्ता प्लेसहोल्डर परत",
+                submitBtn: "व्यवहार्यता गणना करें 🌊",
+                loading: "WAVES गणना इंजन चल रहा है...",
+                emptyTitle: "कोई मूल्यांकन सक्रिय नहीं है",
+                emptyBody: "गणना पाइपलाइन शुरू करने के लिए अपनी संपत्ति का स्थान और विवरण दर्ज करें।",
+                resHeader: "WAVES व्यवहार्यता रिपोर्ट विवरण",
+                resSub: "तैयार किया गया:",
+                secAquifer: "भूजल एवं सैलतत्व प्रोफ़ाइल",
+                outAq: "मुख्य सैलतत्व (Aquifer)",
+                outGw: "भूजल स्तर की गहराई",
+                outRf: "स्थानीय वार्षिक वर्षा",
+                outRoTitle: "अपवाह (Runoff) क्षमता",
+                secStructure: "अनुशंसित पुनर्भरण संरचना",
+                outSt: "संरचना का प्रकार",
+                outDim: "अनुशंसित आयाम",
+                secCost: "लागत-लाभ विश्लेषण",
+                outC1: "अनुमानित सेटअप लागत",
+                outC2: "वार्षिक बचत (अनुमानित)",
+                outC3: "पेबैक अवधि",
+                downloadBtn: "पूर्ण पीडीएफ रिपोर्ट डाउनलोड करें"
+            }
+        };
+
+        function switchLanguage(lang) {
+            currentLang = lang;
+            const t = dictionary[lang];
+            
+            if(lang === 'en') {
+                document.getElementById('btn-lang-en').className = "px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-xs transition-all cursor-pointer";
+                document.getElementById('btn-lang-hi').className = "px-3 py-1.5 text-xs font-bold rounded-lg text-sky-700 hover:bg-sky-100 transition-all cursor-pointer";
+            } else {
+                document.getElementById('btn-lang-hi').className = "px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-xs transition-all cursor-pointer";
+                document.getElementById('btn-lang-en').className = "px-3 py-1.5 text-xs font-bold rounded-lg text-sky-700 hover:bg-sky-100 transition-all cursor-pointer";
+            }
+
+            document.getElementById('txt-subtitle').textContent = t.subtitle;
+            document.getElementById('lbl-sec-personal').textContent = t.secPersonal;
+            document.getElementById('lbl-name').textContent = t.name;
+            document.getElementById('lbl-dwellers').textContent = t.dwellers;
+            document.getElementById('lbl-sec-property').textContent = t.secProperty;
+            document.getElementById('lbl-roof').textContent = t.roof;
+            document.getElementById('lbl-space').textContent = t.space;
+            document.getElementById('lbl-sec-location').textContent = t.secLocation;
+            document.getElementById('lbl-map-placeholder').textContent = t.mapPlaceholder;
+            document.getElementById('btn-submit').textContent = t.submitBtn;
+            document.getElementById('lbl-loading').textContent = t.loading;
+            document.getElementById('lbl-empty-title').textContent = t.emptyTitle;
+            document.getElementById('lbl-empty-body').textContent = t.emptyBody;
+            document.getElementById('lbl-res-header').textContent = t.resHeader;
+            document.getElementById('lbl-res-sub').textContent = t.resSub;
+            document.getElementById('lbl-sec-aquifer').textContent = t.secAquifer;
+            document.getElementById('lbl-out-aq').textContent = t.outAq;
+            document.getElementById('lbl-out-gw').textContent = t.outGw;
+            document.getElementById('lbl-out-rf').textContent = t.outRf;
+            document.getElementById('lbl-out-ro-title').textContent = t.outRoTitle;
+            document.getElementById('lbl-sec-structure').textContent = t.secStructure;
+            document.getElementById('lbl-out-st').textContent = t.outSt;
+            document.getElementById('lbl-out-dim').textContent = t.outDim;
+            document.getElementById('lbl-sec-cost').textContent = t.secCost;
+            document.getElementById('lbl-out-c1').textContent = t.outC1;
+            document.getElementById('lbl-out-c2').textContent = t.outC2;
+            document.getElementById('lbl-out-c3').textContent = t.outC3;
+            document.getElementById('lbl-download-btn').textContent = t.downloadBtn;
+        }
+
+        function processComputation(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('input-name').value;
+            const roofArea = parseFloat(document.getElementById('input-roof').value) || 0;
+
+            document.getElementById('panel-empty').classList.add('hidden-element');
+            document.getElementById('panel-results').classList.add('hidden-element');
+            document.getElementById('panel-loading').classList.remove('hidden-element');
+
+            setTimeout(() => {
+                const C = 0.85; 
+                const R = 1.15; 
+                const totalRunoffVolume = (C * roofArea * R).toFixed(2);
+
+                let assignedStructure = "Rooftop Harvesting Storage Chamber";
+                let assignedDimensions = "Diameter: 1.5m, Depth: 3.0m";
+                let infrastructureCostBase = Math.round(15500 + (roofArea * 115));
+
+                if(roofArea > 140) {
+                    assignedStructure = "Recharge Trench with Injection Shaft";
+                    assignedDimensions = "Length: 4.5m, Width: 1.0m, Depth: 2.5m";
+                    infrastructureCostBase = Math.round(35000 + (roofArea * 90));
+                }
+
+                const computedSavingsPerAnnum = Math.round(infrastructureCostBase * 0.22);
+                const computedPaybackPeriod = (infrastructureCostBase / computedSavingsPerAnnum).toFixed(1);
+
+                document.getElementById('out-user-name').textContent = name;
+                document.getElementById('out-aquifer').textContent = "Weathered Basalt Stratum";
+                document.getElementById('out-gwdepth').textContent = "14.2 mbgl";
+                document.getElementById('out-rainfall').textContent = "1,150 mm / yr";
+                document.getElementById('out-runoff').textContent = totalRunoffVolume + " m³ / year";
+                document.getElementById('out-struct-type').textContent = assignedStructure;
+                document.getElementById('out-struct-dims').textContent = assignedDimensions;
+                
+                document.getElementById('out-cost-setup').textContent = "₹" + infrastructureCostBase.toLocaleString('en-IN');
+                document.getElementById('out-cost-savings').textContent = "₹" + computedSavingsPerAnnum.toLocaleString('en-IN');
+                document.getElementById('out-cost-payback').textContent = computedPaybackPeriod + " Yrs";
+
+                document.getElementById('panel-loading').classList.add('hidden-element');
+                document.getElementById('panel-results').classList.remove('hidden-element');
+            }, 800);
+        }
+    </script>
+</body>
+</html>

@@ -253,4 +253,4 @@ Q = C × A × R
 
 ## License
 
-This software is released as open-source software distributed under the **MIT License**.
+This software is released as open-source software distributed under the **MIT License**. q

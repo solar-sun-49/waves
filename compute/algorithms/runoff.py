@@ -6,7 +6,7 @@ import numpy as np
 #r = annual rainfall in mm
 
 runoff_coefficients = {
-    "rcc" : 0.85,
+    "rcc_paved" : 0.85,
     "tiled" : 0.80,
     "metal_sheet" : 0.90,
     "grass" : 0.15,

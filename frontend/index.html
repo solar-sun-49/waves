@@ -1,537 +1,1208 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WAVES — Water Availability & Recharge Viability Estimation System</title>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background: linear-gradient(135deg, #f0f7ff 0%, #e0f2fe 100%);
-        }
-        .hidden-element { display: none !important; }
-        .wave-bg {
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 320'%3E%3Cpath fill='%230284c7' fill-opacity='0.05' d='M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,123.3C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z'%3E%3C/path%3E%3C/svg%3E");
-            background-position: bottom;
-            background-repeat: no-repeat;
-        }
-    </style>
-    <style media="print">
-        header, .lg\:col-span-5, #panel-empty, #panel-loading, .download-btn-row {
-            display: none !important;
-        }
-        main { display: block !important; padding: 0 !important; }
-        .lg\:col-span-7 { width: 100% !important; }
-        #panel-results { display: block !important; box-shadow: none !important; }
-        body { background: white !important; font-size: 12px; }
-        .grid > div { break-inside: avoid; }
-    </style>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WAVES — Rainwater Harvesting Feasibility Platform</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:      #1a2b4a;
+      --navy-dark: #111e33;
+      --navy-mid:  #243554;
+      --saffron:   #f5a623;
+      --saffron-l: #fef3d8;
+      --white:     #ffffff;
+      --bg:        #f0f4f9;
+      --border:    #d1dae8;
+      --text:      #1e293b;
+      --muted:     #64748b;
+      --green:     #16a34a;
+      --green-l:   #dcfce7;
+      --yellow:    #d97706;
+      --yellow-l:  #fef9c3;
+      --red:       #dc2626;
+      --red-l:     #fee2e2;
+      --radius:    6px;
+      --shadow:    0 1px 4px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+    }
+
+    html { font-size: 15px; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      background: var(--navy);
+      color: white;
+      padding: 0 2rem;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--saffron);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.85rem 0;
+    }
+    .emblem {
+      width: 42px;
+      height: 42px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .emblem svg { width: 28px; height: 28px; }
+    .brand-text {}
+    .brand-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: white;
+      line-height: 1;
+    }
+    .brand-name span { color: var(--saffron); }
+    .brand-sub {
+      font-size: 0.6rem;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+      font-weight: 500;
+    }
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .lang-btn {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.25);
+      color: rgba(255,255,255,0.75);
+      padding: 0.3rem 0.7rem;
+      border-radius: var(--radius);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.15s;
+      letter-spacing: 0.04em;
+    }
+    .lang-btn:hover { border-color: white; color: white; }
+    .lang-btn.active { background: var(--saffron); border-color: var(--saffron); color: var(--navy-dark); }
+
+    /* ── GOV STRIP ── */
+    .gov-strip {
+      background: var(--navy-dark);
+      text-align: center;
+      padding: 0.3rem 2rem;
+      font-size: 0.65rem;
+      color: rgba(255,255,255,0.5);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 500;
+    }
+
+    /* ── MAIN LAYOUT ── */
+    .main-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      width: 100%;
+      padding: 2rem 1.5rem;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 2rem;
+      flex: 1;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .main-wrap { grid-template-columns: 1fr; }
+    }
+
+    /* ── FORM PANEL ── */
+    .form-panel {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .form-panel-header {
+      background: var(--navy);
+      color: white;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .form-panel-header h2 {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.9);
+    }
+    .form-panel-header .dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--saffron);
+      flex-shrink: 0;
+    }
+    .form-body { padding: 1.25rem; }
+
+    /* ── FORM SECTIONS ── */
+    .form-section { margin-bottom: 1.5rem; }
+    .form-section:last-child { margin-bottom: 0; }
+    .section-label {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--navy);
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--saffron);
+      display: inline-block;
+    }
+    .field-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    .field-grid-1 { display: grid; grid-template-columns: 1fr; gap: 0.75rem; }
+
+    .field label {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.3rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      background: white;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px rgba(26,43,74,0.1);
+    }
+    .field input::placeholder { color: #b0bec5; }
+
+    /* ── SEARCH ── */
+    .search-wrap { position: relative; }
+    .search-wrap input { padding-right: 2.2rem; }
+    .search-icon {
+      position: absolute;
+      right: 0.75rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.8rem;
+      pointer-events: none;
+    }
+    .search-dropdown {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0; right: 0;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+      z-index: 200;
+      max-height: 200px;
+      overflow-y: auto;
+      display: none;
+    }
+    .search-dropdown.open { display: block; }
+    .search-result-item {
+      padding: 0.6rem 0.85rem;
+      font-size: 0.78rem;
+      color: var(--text);
+      cursor: pointer;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background 0.1s;
+      line-height: 1.4;
+    }
+    .search-result-item:last-child { border-bottom: none; }
+    .search-result-item:hover { background: #f0f4f9; }
+
+    /* ── MAP ── */
+    #map {
+      height: 180px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-top: 0.5rem;
+    }
+    .coord-display {
+      margin-top: 0.4rem;
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      text-align: center;
+    }
+
+    /* ── SUBMIT ── */
+    .btn-submit {
+      width: 100%;
+      padding: 0.8rem;
+      background: var(--navy);
+      color: white;
+      border: none;
+      border-radius: var(--radius);
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      transition: background 0.15s;
+      margin-top: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .btn-submit:hover { background: var(--navy-mid); }
+    .btn-submit .arrow { font-size: 1rem; }
+
+    /* ── RIGHT PANEL ── */
+    .right-panel {}
+
+    /* empty state */
+    .state-empty {
+      background: white;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      min-height: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2.5rem;
+    }
+    .state-empty-icon {
+      width: 56px; height: 56px;
+      background: var(--saffron-l);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1rem;
+      font-size: 1.5rem;
+    }
+    .state-empty h3 {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--navy);
+      margin-bottom: 0.4rem;
+    }
+    .state-empty p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      max-width: 280px;
+      line-height: 1.6;
+    }
+
+    /* loading state */
+    .state-loading {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      min-height: 480px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+    .state-loading.visible { display: flex; }
+    .spinner {
+      width: 40px; height: 40px;
+      border: 3px solid var(--border);
+      border-top-color: var(--navy);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-msg {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    /* ── REPORT CARD ── */
+    .report-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: none;
+      overflow: hidden;
+      position: relative;
+    }
+    .report-card.visible { display: block; }
+
+    /* watermark */
+    .report-card::before {
+      content: 'WAVES';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) rotate(-30deg);
+      font-size: 8rem;
+      font-weight: 900;
+      color: rgba(26,43,74,0.03);
+      letter-spacing: 0.3em;
+      pointer-events: none;
+      z-index: 0;
+      white-space: nowrap;
+    }
+
+    .report-header {
+      background: var(--navy);
+      padding: 1.25rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .report-header::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--saffron) 0%, transparent 100%);
+    }
+    .report-header-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+    .report-title {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.55);
+    }
+    .report-ref {
+      font-size: 0.65rem;
+      font-family: 'DM Mono', monospace;
+      color: rgba(255,255,255,0.4);
+    }
+    .report-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: white;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .report-meta {
+      font-size: 0.68rem;
+      color: rgba(255,255,255,0.5);
+      margin-top: 0.3rem;
+    }
+
+    /* verdict stamp */
+    .verdict-stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 2px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 2px solid;
+      margin-top: 0.85rem;
+    }
+    .verdict-stamp.fully    { color: var(--green);  border-color: var(--green);  background: rgba(22,163,74,0.1); }
+    .verdict-stamp.partial  { color: var(--saffron); border-color: var(--saffron); background: rgba(245,166,35,0.1); }
+    .verdict-stamp.low      { color: #e05c2a; border-color: #e05c2a; background: rgba(220,90,40,0.08); }
+
+    /* report body */
+    .report-body {
+      padding: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* data grid sections */
+    .data-section { margin-bottom: 1.75rem; }
+    .data-section:last-child { margin-bottom: 0; }
+    .data-section-title {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--navy);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .data-section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .data-cell {
+      background: white;
+      padding: 0.85rem 1rem;
+    }
+    .data-cell-label {
+      font-size: 0.6rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .data-cell-value {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy);
+      font-family: 'DM Mono', monospace;
+      line-height: 1.2;
+    }
+    .data-cell-value.accent { color: var(--saffron); font-size: 1.1rem; }
+    .data-cell-value.green  { color: var(--green); }
+    .data-cell-sub {
+      font-size: 0.62rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+      font-weight: 400;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    /* runoff row */
+    .runoff-row {
+      background: var(--navy);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+    .runoff-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 0.25rem;
+    }
+    .runoff-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 1.6rem;
+      font-weight: 500;
+      color: var(--saffron);
+      line-height: 1;
+    }
+    .runoff-unit {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.4);
+      margin-top: 0.2rem;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .runoff-formula {
+      margin-left: auto;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.25);
+      text-align: right;
+    }
+
+    /* space warning */
+    .space-warning {
+      background: #fffbeb;
+      border: 1px solid #fcd34d;
+      border-left: 3px solid var(--yellow);
+      border-radius: var(--radius);
+      padding: 0.7rem 1rem;
+      font-size: 0.75rem;
+      color: #78350f;
+      margin-top: 0.75rem;
+      display: none;
+      font-weight: 500;
+    }
+    .space-warning.visible { display: block; }
+
+    /* cost table */
+    .cost-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    .cost-table tr { border-bottom: 1px solid var(--border); }
+    .cost-table tr:last-child { border-bottom: none; }
+    .cost-table td {
+      padding: 0.7rem 0.5rem;
+      vertical-align: middle;
+    }
+    .cost-table td:first-child {
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      width: 45%;
+    }
+    .cost-table td:last-child {
+      font-family: 'DM Mono', monospace;
+      font-weight: 600;
+      color: var(--navy);
+      text-align: right;
+    }
+    .cost-table .highlight td:last-child {
+      color: var(--saffron);
+      font-size: 1rem;
+    }
+
+    /* download btn */
+    .btn-download {
+      width: 100%;
+      margin-top: 1.25rem;
+      padding: 0.75rem;
+      background: white;
+      color: var(--navy);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    .btn-download:hover { background: var(--navy); color: white; border-color: var(--navy); }
+
+    /* ── FOOTER ── */
+    .site-footer {
+      background: var(--navy-dark);
+      color: rgba(255,255,255,0.35);
+      text-align: center;
+      padding: 1rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    /* ── PRINT ── */
+    @media print {
+      .form-panel, .site-header, .gov-strip, .btn-download, .site-footer { display: none !important; }
+      .main-wrap { grid-template-columns: 1fr; padding: 0; }
+      .report-card { box-shadow: none; border: none; }
+      body { background: white; }
+    }
+
+    /* ── HIDDEN ── */
+    .hidden { display: none !important; }
+  </style>
 </head>
-<body class="min-h-screen text-slate-800 wave-bg flex flex-col">
+<body>
 
-    <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-sky-100 shadow-xs px-6 py-4 flex flex-wrap items-center justify-between">
-        <div class="flex items-center space-x-3">
-            <div class="bg-gradient-to-br from-blue-600 via-sky-500 to-emerald-500 text-white p-2.5 rounded-2xl shadow-lg shadow-blue-500/20">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19.457 15.143a5.586 5.586 0 01-4.457 4.857 5.586 5.586 0 01-5.714-3A5.602 5.602 0 013 12c0-3.3 4-8 4-8s4 4.7 4 8a3 3 0 006 0c0-1.5-.75-3.5-2-4.5 3.5 1 4.457 4.643 4.457 7.643z" />
-                </svg>
+  <!-- GOV STRIP -->
+  <div class="gov-strip">
+    Atharva Choudhari &nbsp;|&nbsp; Chaitrali Ghodekar &nbsp;|&nbsp; Smart India Hackathon PS
+  </div>
+
+  <!-- HEADER -->
+  <header class="site-header">
+    <div class="header-brand">
+      <div class="emblem">
+        <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="14" cy="14" r="13" stroke="#1a2b4a" stroke-width="1.5"/>
+          <path d="M14 4C14 4 8 10 8 15a6 6 0 0012 0c0-5-6-11-6-11z" fill="#1a2b4a"/>
+          <circle cx="14" cy="15" r="2.5" fill="white"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">W<span>A</span>VES</div>
+        <div class="brand-sub" id="txt-subtitle">Water Assessment &amp; Recharge Viability Estimation System</div>
+      </div>
+    </div>
+    <div class="header-meta">
+      <button class="lang-btn active" id="btn-lang-en" onclick="switchLanguage('en')">EN</button>
+      <button class="lang-btn" id="btn-lang-hi" onclick="switchLanguage('hi')">हि</button>
+      <button class="lang-btn" id="btn-lang-mr" onclick="switchLanguage('mr')">म</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <div class="main-wrap">
+
+    <!-- FORM PANEL -->
+    <div class="form-panel">
+      <div class="form-panel-header">
+        <div class="dot"></div>
+        <h2 id="lbl-form-title">Assessment Input Form</h2>
+      </div>
+      <div class="form-body">
+        <form id="calculator-form" onsubmit="processComputation(event)">
+
+          <!-- Personal -->
+          <div class="form-section">
+            <div class="section-label" id="lbl-sec-personal">Personal Details</div>
+            <div class="field-grid-2">
+              <div class="field" style="grid-column:1/-1">
+                <label id="lbl-name">Full Name</label>
+                <input type="text" id="input-name" required placeholder="e.g. Rajesh Kumar"/>
+              </div>
+              <div class="field" style="grid-column:1/-1">
+                <label id="lbl-dwellers">No. of Dwellers</label>
+                <input type="number" id="input-dwellers" required min="1" placeholder="4"/>
+              </div>
             </div>
+          </div>
+
+          <!-- Property -->
+          <div class="form-section">
+            <div class="section-label" id="lbl-sec-property">Property Details</div>
+            <div class="field-grid-2">
+              <div class="field">
+                <label id="lbl-roof">Roof Area (m²)</label>
+                <input type="number" id="input-roof" required min="5" placeholder="120"/>
+              </div>
+              <div class="field">
+                <label id="lbl-space">Open Space (m²)</label>
+                <input type="number" id="input-space" required min="0" placeholder="35"/>
+              </div>
+              <div class="field">
+                <label id="lbl-roof-type">Roof Type</label>
+                <select id="input-roof-type">
+                  <option value="rcc_paved">RCC / Concrete</option>
+                  <option value="tiled">Tiled / Sloped</option>
+                  <option value="metal_sheet">Metal Sheet</option>
+                  <option value="grass">Green / Grass</option>
+                  <option value="gravel">Gravel</option>
+                </select>
+              </div>
+              <div class="field">
+                <label id="lbl-water-source">Water Source</label>
+                <select id="input-water-source">
+                  <option value="municipal">Municipal Supply</option>
+                  <option value="tanker">Water Tanker</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Location -->
+          <div class="form-section">
+            <div class="section-label" id="lbl-sec-location">Location</div>
+            <div class="field search-wrap">
+              <label id="lbl-search">Search City or Address</label>
+              <input type="text" id="input-location-search" placeholder="e.g. Pune, Maharashtra" oninput="debounceSearch(this.value)" autocomplete="off"/>
+              <span class="search-icon">⌕</span>
+              <div class="search-dropdown" id="search-results"></div>
+            </div>
+            <div id="map"></div>
+            <div class="coord-display" id="lbl-coords">Click the map to pin your location</div>
+          </div>
+
+          <button type="submit" class="btn-submit" id="btn-submit">
+            <span id="btn-submit-text">Generate Assessment</span>
+            <span class="arrow">→</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+
+      <!-- Empty -->
+      <div class="state-empty" id="panel-empty">
+        <div class="state-empty-icon">💧</div>
+        <h3 id="lbl-empty-title">No Assessment Generated</h3>
+        <p id="lbl-empty-body">Complete the form on the left with your property and location details, then click Generate Assessment to receive your personalised rainwater harvesting feasibility report.</p>
+      </div>
+
+      <!-- Loading -->
+      <div class="state-loading" id="panel-loading">
+        <div class="spinner"></div>
+        <div class="loading-msg" id="lbl-loading">Fetching rainfall data...</div>
+      </div>
+
+      <!-- Report -->
+      <div class="report-card" id="panel-results">
+
+        <div class="report-header">
+          <div class="report-header-top">
+            <div class="report-title" id="lbl-res-header">Feasibility Assessment Report</div>
+            <div class="report-ref" id="report-ref">WAVES/2026/—</div>
+          </div>
+          <div class="report-name" id="out-user-name">—</div>
+          <div class="report-meta" id="report-meta">Generated on —</div>
+          <div class="verdict-stamp low" id="verdict-stamp">— Feasibility</div>
+        </div>
+
+        <div class="report-body">
+
+          <!-- Runoff highlight -->
+          <div class="runoff-row">
             <div>
-                <div class="flex items-center space-x-2">
-                    <span class="text-2xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-blue-700 via-sky-600 to-emerald-600">WAVES</span>
-                    <span class="text-[10px] font-bold bg-blue-50 text-blue-600 px-2 py-0.5 rounded-md border border-blue-100 uppercase tracking-widest">Platform v1.0</span>
-                </div>
-                <p id="txt-subtitle" class="text-xs font-semibold text-sky-700/80 hidden sm:block">Water Availability &amp; Recharge Viability Estimation System</p>
+              <div class="runoff-label" id="lbl-out-ro-title">Annual Runoff Potential</div>
+              <div class="runoff-value" id="out-runoff">—</div>
+              <div class="runoff-unit">cubic metres per year</div>
             </div>
-        </div>
-        <div class="flex items-center space-x-1.5 mt-2 sm:mt-0 bg-sky-50/80 p-1 rounded-xl border border-sky-100">
-            <button id="btn-lang-en" onclick="switchLanguage('en')" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-xs transition-all cursor-pointer">English</button>
-            <button id="btn-lang-hi" onclick="switchLanguage('hi')" class="px-3 py-1.5 text-xs font-bold rounded-lg text-sky-700 hover:bg-sky-100 transition-all cursor-pointer">&#2361;&#2367;&#2344;&#2381;&#2342;&#2368;</button>
-        </div>
-    </header>
+            <div class="runoff-formula">Q = C × A × R<br/>CGWB Standard</div>
+          </div>
 
-    <main class="max-w-7xl mx-auto w-full p-4 md:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 flex-1 items-start">
+          <!-- Groundwater & Rainfall -->
+          <div class="data-section">
+            <div class="data-section-title" id="lbl-sec-aquifer">Groundwater &amp; Rainfall Profile</div>
+            <div class="data-grid">
+              <div class="data-cell">
+                <div class="data-cell-label" id="lbl-out-aq">Principal Aquifer</div>
+                <div class="data-cell-value" id="out-aquifer">—</div>
+              </div>
+              <div class="data-cell">
+                <div class="data-cell-label" id="lbl-out-gw">Depth to Water Table</div>
+                <div class="data-cell-value" id="out-gwdepth">—</div>
+                <div class="data-cell-sub">metres below ground level</div>
+              </div>
+              <div class="data-cell">
+                <div class="data-cell-label" id="lbl-out-rf">Annual Rainfall</div>
+                <div class="data-cell-value" id="out-rainfall">—</div>
+                <div class="data-cell-sub" id="out-rainfall-year">—</div>
+              </div>
+              <div class="data-cell">
+                <div class="data-cell-label">Reference Well</div>
+                <div class="data-cell-value" style="font-size:0.78rem" id="out-well-distance">—</div>
+                <div class="data-cell-sub" id="out-well-name">—</div>
+              </div>
+            </div>
+          </div>
 
-        <div class="lg:col-span-5 bg-white/80 backdrop-blur-md rounded-2xl border border-sky-100 shadow-md p-6 space-y-6">
-            <form id="calculator-form" onsubmit="processComputation(event)" class="space-y-6">
+          <!-- Structure -->
+          <div class="data-section">
+            <div class="data-section-title" id="lbl-sec-structure">Recommended Recharge Structure</div>
+            <div class="data-grid">
+              <div class="data-cell">
+                <div class="data-cell-label" id="lbl-out-st">Structure Type</div>
+                <div class="data-cell-value" style="font-size:0.85rem;font-family:'DM Sans',sans-serif" id="out-struct-type">—</div>
+              </div>
+              <div class="data-cell" style="grid-column: span 2">
+                <div class="data-cell-label" id="lbl-out-dim">Dimensions</div>
+                <div class="data-cell-value" id="out-struct-dims">—</div>
+                <div class="data-cell-sub" id="out-struct-note">—</div>
+              </div>
+            </div>
+            <div class="space-warning" id="space-warning"></div>
+          </div>
 
-                <!-- Personal Details -->
-                <div>
-                    <div class="flex items-center space-x-2 mb-3 border-b border-sky-50 pb-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                        </svg>
-                        <h3 id="lbl-sec-personal" class="text-xs font-bold uppercase tracking-wider text-sky-800">Personal Details</h3>
-                    </div>
-                    <div class="grid grid-cols-1 gap-4">
-                        <div>
-                            <label id="lbl-name" class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
-                            <input type="text" id="input-name" required class="w-full px-3 py-2 bg-sky-50/30 border border-sky-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="Rajesh Kumar">
-                        </div>
-                        <div>
-                            <label id="lbl-dwellers" class="block text-xs font-semibold text-slate-600 mb-1">Number of Dwellers</label>
-                            <div class="relative">
-                                <input type="number" id="input-dwellers" required min="1" class="w-full pl-3 pr-8 py-2 bg-sky-50/30 border border-sky-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="4">
-                                <span class="absolute right-3 top-2.5 text-slate-400 text-xs">&#128167;</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+          <!-- Cost -->
+          <div class="data-section">
+            <div class="data-section-title" id="lbl-sec-cost">Cost-Benefit Analysis</div>
+            <table class="cost-table">
+              <tr class="highlight">
+                <td id="lbl-out-c1">Total Construction Cost</td>
+                <td id="out-cost-setup">—</td>
+              </tr>
+              <tr>
+                <td>Base Construction</td>
+                <td id="out-cost-base">—</td>
+              </tr>
+              <tr>
+                <td>Labour &amp; Materials (20%)</td>
+                <td id="out-cost-misc">—</td>
+              </tr>
+              <tr>
+                <td id="lbl-out-c2">Estimated Annual Savings</td>
+                <td id="out-cost-savings" style="color:var(--green)">—</td>
+              </tr>
+              <tr>
+                <td id="lbl-out-c3">Payback Period</td>
+                <td id="out-cost-payback">—</td>
+              </tr>
+            </table>
+          </div>
 
-                <!-- Property Details -->
-                <div>
-                    <div class="flex items-center space-x-2 mb-3 border-b border-sky-50 pb-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                        </svg>
-                        <h3 id="lbl-sec-property" class="text-xs font-bold uppercase tracking-wider text-sky-800">Property Details</h3>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4 mb-4">
-                        <div>
-                            <label id="lbl-roof" class="block text-xs font-semibold text-slate-600 mb-1">Roof Area (sq. m)</label>
-                            <input type="number" id="input-roof" required min="5" class="w-full px-3 py-2 bg-sky-50/30 border border-sky-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="120">
-                        </div>
-                        <div>
-                            <label id="lbl-space" class="block text-xs font-semibold text-slate-600 mb-1">Available Space (sq. m)</label>
-                            <input type="number" id="input-space" required min="0" class="w-full px-3 py-2 bg-sky-50/30 border border-sky-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all" placeholder="35">
-                        </div>
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                        <div>
-                            <label id="lbl-roof-type" class="block text-xs font-semibold text-slate-600 mb-1">Roof Type</label>
-                            <select id="input-roof-type" class="w-full px-3 py-2 bg-sky-50/30 border border-sky-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
-                                <option value="rcc_paved">RCC / Concrete</option>
-                                <option value="tiled">Tiled / Sloped</option>
-                                <option value="metal_sheet">Metal Sheet</option>
-                                <option value="grass">Green / Grass Roof</option>
-                                <option value="gravel">Gravel Surface</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label id="lbl-water-source" class="block text-xs font-semibold text-slate-600 mb-1">Water Source</label>
-                            <select id="input-water-source" class="w-full px-3 py-2 bg-sky-50/30 border border-sky-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
-                                <option value="municipal">Municipal Supply</option>
-                                <option value="tanker">Water Tanker</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
+        </div><!-- /report-body -->
 
-                <!-- Location -->
-                <div>
-                    <div class="flex items-center space-x-2 mb-3 border-b border-sky-50 pb-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-sky-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                        </svg>
-                        <h3 id="lbl-sec-location" class="text-xs font-bold uppercase tracking-wider text-sky-800">Location &amp; Geolocation</h3>
-                    </div>
-                    <div id="map" class="w-full h-48 rounded-xl overflow-hidden border border-sky-200 shadow-sm z-0"></div>
-                    <p class="text-[10px] text-sky-600 font-medium mt-1.5 text-center" id="lbl-coords">&#128205; Click the map to pin your location</p>
-                </div>
-
-                <button type="submit" id="btn-submit" class="w-full py-3 px-4 bg-gradient-to-r from-blue-600 to-sky-600 text-white font-bold text-sm rounded-xl shadow-md shadow-blue-500/10 hover:brightness-110 transition-all cursor-pointer flex items-center justify-center space-x-2">
-                    <span>Calculate Feasibility &#127754;</span>
-                </button>
-            </form>
+        <div style="padding:0 1.5rem 1.5rem">
+          <button class="btn-download" onclick="downloadPDF()" id="btn-download">
+            <span>↓</span>
+            <span id="lbl-download-btn">Download PDF Report</span>
+          </button>
         </div>
 
-        <div class="lg:col-span-7">
+      </div><!-- /report-card -->
+    </div><!-- /right-panel -->
+  </div><!-- /main-wrap -->
 
-            <div id="panel-empty" class="h-full min-h-[440px] flex flex-col items-center justify-center text-center p-8 bg-white/60 backdrop-blur-md border border-sky-100 border-dashed rounded-2xl shadow-xs">
-                <span class="text-4xl mb-3 animate-pulse">&#128167;</span>
-                <h3 id="lbl-empty-title" class="text-base font-bold text-sky-900">No Computational Assessment Triggered</h3>
-                <p id="lbl-empty-body" class="text-xs text-slate-500 mt-1 max-w-xs font-medium">Input your property dimensions and execute the query matrix to compute your local aquifer harvesting runoff potential metrics.</p>
-            </div>
-
-            <div id="panel-loading" class="hidden-element h-full min-h-[440px] flex flex-col items-center justify-center p-8 bg-white/80 rounded-2xl border border-sky-100 space-y-4">
-                <div class="relative w-14 h-14">
-                    <div class="absolute inset-0 border-4 border-sky-200 rounded-full"></div>
-                    <div class="absolute inset-0 border-4 border-blue-600 border-t-transparent rounded-full animate-spin"></div>
-                </div>
-                <p id="lbl-loading" class="text-xs font-bold text-sky-800 animate-pulse">Running WAVES Sizing Engine...</p>
-            </div>
-
-            <div id="panel-results" class="hidden-element space-y-6">
-                <div class="bg-white border border-sky-100 rounded-2xl shadow-xl overflow-hidden">
-
-                    <div class="bg-gradient-to-r from-blue-700 via-sky-600 to-teal-600 p-6 text-white relative">
-                        <div class="absolute top-4 right-4 text-3xl opacity-20">&#127754;</div>
-                        <h2 id="lbl-res-header" class="text-lg font-extrabold tracking-wide">WAVES Feasibility Report Summary</h2>
-                        <p class="text-xs text-sky-100/90 mt-1 font-medium"><span id="lbl-res-sub">Generated for</span> <b id="out-user-name" class="underline decoration-sky-300">User</b></p>
-                    </div>
-
-                    <div class="p-6 space-y-6">
-
-                        <!-- Aquifer & Groundwater -->
-                        <div>
-                            <h4 id="lbl-sec-aquifer" class="text-xs font-bold uppercase tracking-wider text-sky-800 mb-3 flex items-center">
-                                <span class="inline-block p-1 bg-sky-100 text-sky-700 rounded-md mr-2 text-[10px]">&#128202;</span>Aquifer &amp; Groundwater Profile
-                            </h4>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                                <div class="bg-sky-50/50 p-3 rounded-xl border border-sky-100/40">
-                                    <span id="lbl-out-aq" class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Principal Aquifer</span>
-                                    <span id="out-aquifer" class="text-xs font-bold text-slate-800 block mt-1">—</span>
-                                </div>
-                                <div class="bg-sky-50/50 p-3 rounded-xl border border-sky-100/40">
-                                    <span id="lbl-out-gw" class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Groundwater Depth</span>
-                                    <span id="out-gwdepth" class="text-xs font-bold text-blue-700 block mt-1">—</span>
-                                </div>
-                                <div class="bg-sky-50/50 p-3 rounded-xl border border-sky-100/40">
-                                    <span id="lbl-out-rf" class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Annual Rainfall</span>
-                                    <span id="out-rainfall" class="text-xs font-bold text-slate-800 block mt-1">—</span>
-                                </div>
-                                <div class="bg-sky-50/50 p-3 rounded-xl border border-sky-100/40">
-                                    <span class="block text-[10px] text-slate-500 font-bold uppercase tracking-wider">Nearest Well</span>
-                                    <span id="out-well-distance" class="text-xs font-bold text-slate-800 block mt-1">—</span>
-                                    <span id="out-well-name" class="text-[10px] text-slate-400 block mt-0.5">—</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Runoff -->
-                        <div class="bg-gradient-to-r from-sky-50 to-blue-50 rounded-xl p-4 border border-sky-100 flex items-start space-x-3.5 shadow-xs">
-                            <div class="p-2.5 bg-blue-600 text-white rounded-xl text-xs font-black shadow-sm shadow-blue-500/20">Q</div>
-                            <div class="flex-1">
-                                <div class="flex items-center justify-between">
-                                    <h4 id="lbl-out-ro-title" class="text-xs font-bold text-blue-950">Runoff Potential</h4>
-                                    <span id="feasibility-badge" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-md">—</span>
-                                </div>
-                                <p id="out-runoff" class="text-xl font-black text-blue-700 mt-1">—</p>
-                                <p class="text-[9px] text-slate-400 font-semibold mt-1">Q = C x A x R (CGWB Hydrologic Standard)</p>
-                            </div>
-                        </div>
-
-                        <!-- Structure -->
-                        <div>
-                            <h4 id="lbl-sec-structure" class="text-xs font-bold uppercase tracking-wider text-sky-800 mb-3 flex items-center">
-                                <span class="inline-block p-1 bg-sky-100 text-sky-700 rounded-md mr-2 text-[10px]">&#127959;&#65039;</span>Recommended Recharge Structure
-                            </h4>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div class="border border-sky-100 bg-white p-4 rounded-xl shadow-xs">
-                                    <span id="lbl-out-st" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Structure Type</span>
-                                    <span id="out-struct-type" class="text-sm font-extrabold text-slate-800 mt-1 block">—</span>
-                                </div>
-                                <div class="border border-sky-100 bg-white p-4 rounded-xl shadow-xs">
-                                    <span id="lbl-out-dim" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Recommended Dimensions</span>
-                                    <span id="out-struct-dims" class="text-xs font-mono font-bold text-sky-700 mt-1 block bg-sky-50 p-1.5 rounded-md border border-sky-100/50">—</span>
-                                </div>
-                            </div>
-                            <div id="space-warning" class="hidden-element mt-3 p-3 bg-yellow-50 border border-yellow-200 rounded-xl text-xs font-semibold text-yellow-800"></div>
-                        </div>
-
-                        <!-- Cost -->
-                        <div>
-                            <h4 id="lbl-sec-cost" class="text-xs font-bold uppercase tracking-wider text-sky-800 mb-3 flex items-center">
-                                <span class="inline-block p-1 bg-sky-100 text-sky-700 rounded-md mr-2 text-[10px]">&#128176;</span>Cost-Benefit Projections
-                            </h4>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                                <div class="bg-slate-900 text-white p-3 rounded-xl border border-slate-800 shadow-sm">
-                                    <span id="lbl-out-c1" class="block text-[9px] text-slate-400 font-bold uppercase tracking-wider">Estimated Setup Cost</span>
-                                    <span id="out-cost-setup" class="text-base font-black tracking-tight block mt-1 text-sky-400">—</span>
-                                </div>
-                                <div class="bg-white p-3 rounded-xl border border-sky-100 shadow-xs">
-                                    <span id="lbl-out-c2" class="block text-[9px] text-slate-400 font-bold uppercase tracking-wider">Savings / Year</span>
-                                    <span id="out-cost-savings" class="text-base font-extrabold text-emerald-600 block mt-1">—</span>
-                                </div>
-                                <div class="bg-white p-3 rounded-xl border border-sky-100 shadow-xs">
-                                    <span id="lbl-out-c3" class="block text-[9px] text-slate-400 font-bold uppercase tracking-wider">Payback Period</span>
-                                    <span id="out-cost-payback" class="text-base font-extrabold text-slate-700 block mt-1">—</span>
-                                </div>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-                <div class="download-btn-row">
-                    <button onclick="downloadPDF()" class="w-full flex items-center justify-center space-x-2 py-3 bg-white border border-sky-200 text-sky-700 rounded-xl font-bold text-sm hover:bg-sky-50 shadow-md shadow-sky-100/50 transition-all cursor-pointer">
-                        <span>&#128196;</span>
-                        <span id="lbl-download-btn">Download Full PDF Report</span>
-                    </button>
-                </div>
-            </div>
-
-        </div>
-    </main>
+  <footer class="site-footer">
+    WAVES Platform &nbsp;|&nbsp; Data: CGWB, Open-Meteo &nbsp;|&nbsp; Smart India Hackathon 2025
+  </footer>
 
 <script>
-    // ── state ────────────────────────────────────────────────
-    let currentLang = 'en';
-    let selectedLat = null;
-    let selectedLon = null;
+// ── state ────────────────────────────────────────────────────
+var currentLang = 'en';
+var selectedLat = null;
+var selectedLon = null;
 
-    // ── Leaflet map ──────────────────────────────────────────
-    const leafletMap = L.map('map').setView([20.5937, 78.9629], 5);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: 'OpenStreetMap contributors'
-    }).addTo(leafletMap);
+// ── map ──────────────────────────────────────────────────────
+var leafletMap = L.map('map').setView([20.5937, 78.9629], 4);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: 'OpenStreetMap'
+}).addTo(leafletMap);
 
-    let marker = null;
+var marker = null;
+function placeMarker(lat, lon) {
+  selectedLat = lat; selectedLon = lon;
+  if (marker) { marker.setLatLng([lat, lon]); }
+  else { marker = L.marker([lat, lon]).addTo(leafletMap); }
+  document.getElementById('lbl-coords').textContent =
+    lat.toFixed(5) + '° N,  ' + lon.toFixed(5) + '° E';
+}
 
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            function(pos) {
-                selectedLat = pos.coords.latitude;
-                selectedLon = pos.coords.longitude;
-                leafletMap.setView([selectedLat, selectedLon], 13);
-                marker = L.marker([selectedLat, selectedLon]).addTo(leafletMap);
-                document.getElementById('lbl-coords').textContent =
-                    'Detected: ' + selectedLat.toFixed(4) + ', ' + selectedLon.toFixed(4) + ' — click to change';
-            },
-            function() {
-                // user denied, stay on India view
-            }
-        );
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(function(p) {
+    placeMarker(p.coords.latitude, p.coords.longitude);
+    leafletMap.setView([p.coords.latitude, p.coords.longitude], 12);
+  });
+}
+leafletMap.on('click', function(e) {
+  placeMarker(e.latlng.lat, e.latlng.lng);
+});
+
+// ── location search ──────────────────────────────────────────
+var searchTimer = null;
+function debounceSearch(q) {
+  clearTimeout(searchTimer);
+  var el = document.getElementById('search-results');
+  if (q.length < 3) { el.classList.remove('open'); return; }
+  searchTimer = setTimeout(function() { doSearch(q); }, 380);
+}
+async function doSearch(q) {
+  var el = document.getElementById('search-results');
+  try {
+    var r = await fetch(
+      'https://nominatim.openstreetmap.org/search?format=json&q=' +
+      encodeURIComponent(q) + '&countrycodes=in&limit=5',
+      { headers: { 'Accept-Language': 'en' } }
+    );
+    var data = await r.json();
+    if (!data.length) {
+      el.innerHTML = '<div class="search-result-item" style="color:var(--muted)">No results found</div>';
+    } else {
+      el.innerHTML = data.map(function(d) {
+        var name = d.display_name.replace(/'/g, '&#39;');
+        return '<div class="search-result-item" onclick="pickResult(' +
+          d.lat + ',' + d.lon + ',\'' + name + '\')">' +
+          d.display_name + '</div>';
+      }).join('');
     }
+    el.classList.add('open');
+  } catch(e) { el.classList.remove('open'); }
+}
+function pickResult(lat, lon, name) {
+  placeMarker(parseFloat(lat), parseFloat(lon));
+  leafletMap.setView([parseFloat(lat), parseFloat(lon)], 13);
+  document.getElementById('input-location-search').value = name.split(',').slice(0,2).join(', ');
+  document.getElementById('search-results').classList.remove('open');
+}
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.search-wrap'))
+    document.getElementById('search-results').classList.remove('open');
+});
 
-    leafletMap.on('click', function(e) {
-        selectedLat = e.latlng.lat;
-        selectedLon = e.latlng.lng;
-        if (marker) {
-            marker.setLatLng(e.latlng);
-        } else {
-            marker = L.marker(e.latlng).addTo(leafletMap);
-        }
-        document.getElementById('lbl-coords').textContent =
-            'Pinned: ' + selectedLat.toFixed(4) + ', ' + selectedLon.toFixed(4);
+// ── i18n ─────────────────────────────────────────────────────
+var dict = {
+  en: {
+    subtitle:'Water Assessment & Recharge Viability Estimation System',
+    formTitle:'Assessment Input Form',
+    secPersonal:'Personal Details', name:'Full Name', dwellers:'No. of Dwellers',
+    secProperty:'Property Details', roof:'Roof Area (m²)', space:'Open Space (m²)',
+    roofType:'Roof Type', waterSource:'Water Source',
+    secLocation:'Location', search:'Search City or Address',
+    submitBtn:'Generate Assessment',
+    loading:'Fetching rainfall data...',
+    emptyTitle:'No Assessment Generated',
+    emptyBody:'Complete the form on the left with your property and location details, then click Generate Assessment to receive your personalised feasibility report.',
+    resHeader:'Feasibility Assessment Report',
+    resSub:'Generated for',
+    secAquifer:'Groundwater & Rainfall Profile',
+    outAq:'Principal Aquifer', outGw:'Depth to Water Table', outRf:'Annual Rainfall',
+    outRoTitle:'Annual Runoff Potential',
+    secStructure:'Recommended Recharge Structure',
+    outSt:'Structure Type', outDim:'Dimensions',
+    secCost:'Cost-Benefit Analysis',
+    outC1:'Total Construction Cost', outC2:'Estimated Annual Savings', outC3:'Payback Period',
+    downloadBtn:'Download PDF Report'
+  },
+  hi: {
+    subtitle:'\u091c\u0932 \u092e\u0942\u0932\u094d\u092f\u093e\u0902\u0915\u0928 \u0914\u0930 \u092a\u0941\u0928\u0930\u094d\u092d\u0930\u0923 \u0935\u094d\u092f\u0935\u0939\u093e\u0930\u094d\u092f\u0924\u093e \u0905\u0928\u0941\u092e\u093e\u0928 \u092a\u094d\u0930\u0923\u093e\u0932\u0940',
+    formTitle:'\u0906\u0915\u0932\u0928 \u0907\u0928\u092a\u0941\u091f \u092b\u0949\u0930\u094d\u092e',
+    secPersonal:'\u0935\u094d\u092f\u0915\u094d\u0924\u093f\u0917\u0924 \u0935\u093f\u0935\u0930\u0923', name:'\u092a\u0942\u0930\u093e \u0928\u093e\u092e', dwellers:'\u0930\u0939\u0928\u0947 \u0935\u093e\u0932\u094b\u0902 \u0915\u0940 \u0938\u0902\u0916\u094d\u092f\u093e',
+    secProperty:'\u0938\u0902\u092a\u0924\u094d\u0924\u093f \u0935\u093f\u0935\u0930\u0923', roof:'\u091b\u0924 \u0915\u094d\u0937\u0947\u0924\u094d\u0930\u092b\u0932 (m²)', space:'\u0916\u0941\u0932\u0940 \u091c\u0917\u0939 (m²)',
+    roofType:'\u091b\u0924 \u092a\u094d\u0930\u0915\u093e\u0930', waterSource:'\u091c\u0932 \u0938\u094d\u0930\u094b\u0924',
+    secLocation:'\u0938\u094d\u0925\u093e\u0928', search:'\u0936\u0939\u0930 \u0916\u094b\u091c\u0947\u0902',
+    submitBtn:'\u0906\u0915\u0932\u0928 \u0924\u0948\u092f\u093e\u0930 \u0915\u0930\u0947\u0902',
+    loading:'\u0921\u0947\u091f\u093e \u0932\u094b\u0921 \u0939\u094b \u0930\u0939\u093e \u0939\u0948...',
+    emptyTitle:'\u0915\u094b\u0908 \u0906\u0915\u0932\u0928 \u0928\u0939\u0940\u0902',
+    emptyBody:'\u092b\u0949\u0930\u094d\u092e \u092d\u0930\u0947\u0902 \u0914\u0930 \u0906\u0915\u0932\u0928 \u0924\u0948\u092f\u093e\u0930 \u0915\u0930\u0947\u0902 \u092a\u0930 \u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u0947\u0902\u0964',
+    resHeader:'\u0935\u094d\u092f\u0935\u0939\u093e\u0930\u094d\u092f\u0924\u093e \u0906\u0915\u0932\u0928 \u0930\u093f\u092a\u094b\u0930\u094d\u091f',
+    resSub:'\u0924\u0948\u092f\u093e\u0930 \u0915\u093f\u092f\u093e \u0917\u092f\u093e:',
+    secAquifer:'\u092d\u0942\u091c\u0932 \u0914\u0930 \u0935\u0930\u094d\u0937\u093e \u092a\u094d\u0930\u094b\u092b\u093e\u0907\u0932',
+    outAq:'\u092e\u0941\u0916\u094d\u092f \u091c\u0932\u092d\u0943\u0924', outGw:'\u091c\u0932\u0938\u094d\u0924\u0930 \u0917\u0939\u0930\u093e\u0908', outRf:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u0935\u0930\u094d\u0937\u093e',
+    outRoTitle:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u0905\u092a\u0935\u093e\u0939 \u0915\u094d\u0937\u092e\u0924\u093e',
+    secStructure:'\u0905\u0928\u0941\u0936\u0902\u0938\u093f\u0924 \u092a\u0941\u0928\u0930\u094d\u092d\u0930\u0923 \u0938\u0902\u0930\u091a\u0928\u093e',
+    outSt:'\u0938\u0902\u0930\u091a\u0928\u093e \u092a\u094d\u0930\u0915\u093e\u0930', outDim:'\u0906\u092e\u093e\u092f',
+    secCost:'\u0932\u093e\u0917\u0924-\u0932\u093e\u092d \u0935\u093f\u0936\u094d\u0932\u0947\u0937\u0923',
+    outC1:'\u0915\u0941\u0932 \u0928\u093f\u0930\u094d\u092e\u093e\u0923 \u0932\u093e\u0917\u0924', outC2:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u092c\u091a\u0924', outC3:'\u092a\u0947\u092c\u0948\u0915 \u0905\u0935\u0927\u093f',
+    downloadBtn:'\u092a\u0940\u0921\u0940\u090f\u092b \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u0930\u0947\u0902'
+  },
+  mr: {
+    subtitle:'\u091c\u0932 \u092e\u0942\u0932\u094d\u092f\u092e\u093e\u092a\u0928 \u0906\u0923\u093f \u092a\u0941\u0928\u0930\u094d\u092d\u0930\u0923 \u0935\u094d\u092f\u0935\u0939\u093e\u0930\u094d\u092f\u0924\u093e \u0905\u0902\u0926\u093e\u091c \u092a\u094d\u0930\u0923\u093e\u0932\u0940',
+    formTitle:'\u092e\u0942\u0932\u094d\u092f\u092e\u093e\u092a\u0928 \u0907\u0928\u092a\u0941\u091f \u092b\u0949\u0930\u094d\u092e',
+    secPersonal:'\u0935\u0948\u092f\u0915\u094d\u0924\u093f\u0915 \u0924\u092a\u0936\u0940\u0932', name:'\u092a\u0942\u0930\u094d\u0923 \u0928\u093e\u0935', dwellers:'\u0930\u0939\u093f\u0935\u093e\u0938\u094d\u092f\u093e\u0902\u091a\u0940 \u0938\u0902\u0916\u094d\u092f\u093e',
+    secProperty:'\u092e\u093e\u0932\u092e\u0924\u094d\u0924\u0947\u091a\u0940 \u0924\u092a\u0936\u0940\u0932', roof:'\u091b\u0924\u093e\u091a\u0947 \u0915\u094d\u0937\u0947\u0924\u094d\u0930\u092b\u0933 (m²)', space:'\u0909\u092a\u0932\u092c\u094d\u0927 \u0930\u093f\u0915\u093e\u092e\u0940 \u091c\u093e\u0917\u093e (m²)',
+    roofType:'\u091b\u0924\u093e\u091a\u093e \u092a\u094d\u0930\u0915\u093e\u0930', waterSource:'\u092a\u093e\u0923\u094d\u092f\u093e\u091a\u093e \u0938\u094d\u0930\u094b\u0924',
+    secLocation:'\u0938\u094d\u0925\u093e\u0928', search:'\u0936\u0939\u0930 \u0936\u094b\u0927\u093e',
+    submitBtn:'\u092e\u0942\u0932\u094d\u092f\u092e\u093e\u092a\u0928 \u0924\u092f\u093e\u0930 \u0915\u0930\u093e',
+    loading:'\u0921\u0947\u091f\u093e \u0932\u094b\u0921 \u0939\u094b\u0924 \u0906\u0939\u0947...',
+    emptyTitle:'\u0915\u094b\u0923\u0924\u0947\u0939\u0940 \u092e\u0942\u0932\u094d\u092f\u092e\u093e\u092a\u0928 \u0928\u093e\u0939\u0940',
+    emptyBody:'\u092b\u0949\u0930\u094d\u092e \u092d\u0930\u093e \u0906\u0923\u093f \u092e\u0942\u0932\u094d\u092f\u092e\u093e\u092a\u0928 \u0924\u092f\u093e\u0930 \u0915\u0930\u093e \u0935\u0930 \u0915\u094d\u0932\u093f\u0915 \u0915\u0930\u093e\u0964',
+    resHeader:'\u0935\u094d\u092f\u0935\u0939\u093e\u0930\u094d\u092f\u0924\u093e \u092e\u0942\u0932\u094d\u092f\u092e\u093e\u092a\u0928 \u0905\u0939\u0935\u093e\u0932',
+    resSub:'\u0924\u092f\u093e\u0930 \u0915\u0947\u0932\u0947:',
+    secAquifer:'\u092d\u0942\u091c\u0932 \u0906\u0923\u093f \u092a\u0930\u094d\u091c\u0928\u094d\u092f \u092a\u094d\u0930\u094b\u092b\u093e\u0907\u0932',
+    outAq:'\u092e\u0941\u0916\u094d\u092f \u091c\u0932\u092d\u0943\u0924', outGw:'\u091c\u0932\u092a\u093e\u0924\u0933\u0940 \u0916\u094b\u0932\u0940', outRf:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u092a\u0930\u094d\u091c\u0928\u094d\u092f',
+    outRoTitle:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u0905\u092a\u0927\u093e\u0935 \u0915\u094d\u0937\u092e\u0924\u093e',
+    secStructure:'\u0936\u093f\u092b\u093e\u0930\u0938 \u0915\u0947\u0932\u0947\u0932\u0940 \u092a\u0941\u0928\u0930\u094d\u092d\u0930\u0923 \u0930\u091a\u0928\u093e',
+    outSt:'\u0930\u091a\u0928\u0947\u091a\u093e \u092a\u094d\u0930\u0915\u093e\u0930', outDim:'\u0906\u092e\u093e\u092a',
+    secCost:'\u0916\u0930\u094d\u091a-\u092b\u093e\u092f\u0926\u093e \u0935\u093f\u0936\u094d\u0932\u0947\u0937\u0923',
+    outC1:'\u090f\u0915\u0942\u0923 \u092c\u093e\u0902\u0927\u0915\u093e\u092e \u0916\u0930\u094d\u091a', outC2:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u092c\u091a\u0924', outC3:'\u092a\u0930\u0924\u093e\u0935\u0921 \u0915\u093e\u0932\u093e\u0935\u0927\u0940',
+    downloadBtn:'\u092a\u0940\u0921\u0940\u090f\u092b \u0905\u0939\u0935\u093e\u0932 \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u0930\u093e'
+  }
+};
+
+function switchLanguage(lang) {
+  currentLang = lang;
+  var t = dict[lang];
+  ['en','hi','mr'].forEach(function(l) {
+    var b = document.getElementById('btn-lang-' + l);
+    b.className = 'lang-btn' + (l === lang ? ' active' : '');
+  });
+  function set(id, val) { var el = document.getElementById(id); if(el) el.textContent = val; }
+  set('txt-subtitle',    t.subtitle);
+  set('lbl-form-title',  t.formTitle);
+  set('lbl-sec-personal',t.secPersonal);
+  set('lbl-name',        t.name);
+  set('lbl-dwellers',    t.dwellers);
+  set('lbl-sec-property',t.secProperty);
+  set('lbl-roof',        t.roof);
+  set('lbl-space',       t.space);
+  set('lbl-roof-type',   t.roofType);
+  set('lbl-water-source',t.waterSource);
+  set('lbl-sec-location',t.secLocation);
+  set('lbl-search',      t.search);
+  set('btn-submit-text', t.submitBtn);
+  set('lbl-loading',     t.loading);
+  set('lbl-empty-title', t.emptyTitle);
+  set('lbl-empty-body',  t.emptyBody);
+  set('lbl-res-header',  t.resHeader);
+  set('lbl-sec-aquifer', t.secAquifer);
+  set('lbl-out-aq',      t.outAq);
+  set('lbl-out-gw',      t.outGw);
+  set('lbl-out-rf',      t.outRf);
+  set('lbl-out-ro-title',t.outRoTitle);
+  set('lbl-sec-structure',t.secStructure);
+  set('lbl-out-st',      t.outSt);
+  set('lbl-out-dim',     t.outDim);
+  set('lbl-sec-cost',    t.secCost);
+  set('lbl-out-c1',      t.outC1);
+  set('lbl-out-c2',      t.outC2);
+  set('lbl-out-c3',      t.outC3);
+  set('lbl-download-btn',t.downloadBtn);
+}
+
+// ── helpers ──────────────────────────────────────────────────
+function fmtStructure(raw) {
+  return { recharge_pit:'Recharge Pit', recharge_trench:'Recharge Trench', recharge_shaft:'Recharge Shaft' }[raw] || raw;
+}
+function fmtDims(d) {
+  if (d.diameter_m) return d.diameter_m + 'm dia. × ' + d.depth_m + 'm deep';
+  return d.length_m + 'm × ' + d.width_m + 'm × ' + d.depth_m + 'm';
+}
+function inr(n) { return '\u20b9' + Number(n).toLocaleString('en-IN'); }
+
+function setVerdict(verdict) {
+  var el = document.getElementById('verdict-stamp');
+  var map = {
+    fully_feasible:     { cls:'fully',  text:'Fully Feasible'    },
+    partially_feasible: { cls:'partial',text:'Partially Feasible' },
+    low_feasibility:    { cls:'low',    text:'Low Feasibility'    }
+  };
+  var v = map[verdict] || { cls:'low', text: verdict };
+  el.className = 'verdict-stamp ' + v.cls;
+  el.textContent = v.text;
+}
+
+function downloadPDF() {
+  var name = document.getElementById('out-user-name').textContent || 'Report';
+  var orig = document.title;
+  document.title = 'WAVES_Report_' + name.replace(/\s+/g,'_') + '_' + new Date().toISOString().slice(0,10);
+  window.print();
+  document.title = orig;
+}
+
+// ── loading messages ─────────────────────────────────────────
+var loadingMsgs = [
+  'Fetching rainfall data...',
+  'Querying groundwater stations...',
+  'Computing recharge structure...',
+  'Running WAVES sizing engine...'
+];
+
+// ── main ─────────────────────────────────────────────────────
+async function processComputation(e) {
+  e.preventDefault();
+  var name        = document.getElementById('input-name').value;
+  var roofArea    = parseFloat(document.getElementById('input-roof').value);
+  var dwellers    = parseInt(document.getElementById('input-dwellers').value);
+  var availSpace  = parseFloat(document.getElementById('input-space').value) || 0;
+  var roofType    = document.getElementById('input-roof-type').value;
+  var waterSource = document.getElementById('input-water-source').value;
+
+  // show loading
+  document.getElementById('panel-empty').classList.add('hidden');
+  document.getElementById('panel-results').classList.remove('visible');
+  document.getElementById('panel-results').style.display = 'none';
+  document.getElementById('panel-loading').classList.add('visible');
+
+  var msgIdx = 0;
+  var msgTimer = setInterval(function() {
+    msgIdx = (msgIdx + 1) % loadingMsgs.length;
+    document.getElementById('lbl-loading').textContent = loadingMsgs[msgIdx];
+  }, 700);
+
+  try {
+    var res = await fetch('http://localhost:3000/api/estimate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        latitude:     selectedLat || 18.5204,
+        longitude:    selectedLon || 73.8567,
+        roof_area_m2: roofArea,
+        roof_type:    roofType,
+        num_dwellers: dwellers,
+        water_source: waterSource
+      })
     });
+    if (!res.ok) throw new Error('Server error ' + res.status);
+    var d = await res.json();
+    var gw = d.groundwater || {};
 
-    // ── i18n dictionary ──────────────────────────────────────
-    const dictionary = {
-        en: {
-            subtitle:    'Water Availability & Recharge Viability Estimation System',
-            secPersonal: 'Personal Details',
-            name:        'Full Name',
-            dwellers:    'Number of Dwellers',
-            secProperty: 'Property Details',
-            roof:        'Roof Area (sq. meters)',
-            space:       'Available Open Space (sq. meters)',
-            roofType:    'Roof Type',
-            waterSource: 'Water Source',
-            secLocation: 'Location & Geolocation',
-            submitBtn:   'Calculate Feasibility',
-            loading:     'Running WAVES Sizing Engine...',
-            emptyTitle:  'No Computational Assessment Triggered',
-            emptyBody:   'Input your property dimensions and execute the query matrix to compute your local aquifer harvesting runoff potential metrics.',
-            resHeader:   'WAVES Feasibility Report Summary',
-            resSub:      'Generated for',
-            secAquifer:  'Aquifer & Groundwater Profile',
-            outAq:       'Principal Aquifer',
-            outGw:       'Groundwater Depth',
-            outRf:       'Annual Rainfall',
-            outRoTitle:  'Runoff Potential',
-            secStructure:'Recommended Recharge Structure',
-            outSt:       'Structure Type',
-            outDim:      'Recommended Dimensions',
-            secCost:     'Cost-Benefit Projections',
-            outC1:       'Estimated Setup Cost',
-            outC2:       'Savings / Year',
-            outC3:       'Payback Period',
-            downloadBtn: 'Download Full PDF Report'
-        },
-        hi: {
-            subtitle:    '\u091c\u0932 \u0909\u092a\u0932\u092c\u094d\u0927\u0924\u093e \u0914\u0930 \u092a\u0941\u0928\u0930\u094d\u092d\u0930\u0923 \u0935\u094d\u092f\u0935\u0939\u093e\u0930\u094d\u092f\u0924\u093e \u0905\u0928\u0941\u092e\u093e\u0928 \u092a\u094d\u0930\u0923\u093e\u0932\u0940',
-            secPersonal: '\u0935\u094d\u092f\u0915\u094d\u0924\u093f\u0917\u0924 \u0935\u093f\u0935\u0930\u0923',
-            name:        '\u092a\u0942\u0930\u093e \u0928\u093e\u092e',
-            dwellers:    '\u0930\u0939\u0928\u0947 \u0935\u093e\u0932\u094b\u0902 \u0915\u0940 \u0938\u0902\u0916\u094d\u092f\u093e',
-            secProperty: '\u0938\u0902\u092a\u0924\u094d\u0924\u093f \u0915\u093e \u0935\u093f\u0935\u0930\u0923',
-            roof:        '\u091b\u0924 \u0915\u093e \u0915\u094d\u0937\u0947\u0924\u094d\u0930\u092b\u0932 (\u0935\u0930\u094d\u0917 \u092e\u0940\u091f\u0930)',
-            space:       '\u0909\u092a\u0932\u092c\u094d\u0927 \u0916\u0941\u0932\u0940 \u091c\u0917\u0939 (\u0935\u0930\u094d\u0917 \u092e\u0940\u091f\u0930)',
-            roofType:    '\u091b\u0924 \u0915\u093e \u092a\u094d\u0930\u0915\u093e\u0930',
-            waterSource: '\u091c\u0932 \u0938\u094d\u0930\u094b\u0924',
-            secLocation: '\u0938\u094d\u0925\u093e\u0928 \u0914\u0930 \u092d\u0942-\u0938\u094d\u0925\u093e\u0928',
-            submitBtn:   '\u0935\u094d\u092f\u0935\u0939\u093e\u0930\u094d\u092f\u0924\u093e \u0917\u0923\u0928\u093e \u0915\u0930\u0947\u0902',
-            loading:     'WAVES \u0917\u0923\u0928\u093e \u0907\u0902\u091c\u0928 \u091a\u0932 \u0930\u0939\u093e \u0939\u0948...',
-            emptyTitle:  '\u0915\u094b\u0908 \u092e\u0942\u0932\u094d\u092f\u093e\u0902\u0915\u0928 \u0938\u0915\u094d\u0930\u093f\u092f \u0928\u0939\u0940\u0902 \u0939\u0948',
-            emptyBody:   '\u0917\u0923\u0928\u093e \u092a\u093e\u0907\u092a\u0932\u093e\u0907\u0928 \u0936\u0941\u0930\u0942 \u0915\u0930\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0905\u092a\u0928\u0940 \u0938\u0902\u092a\u0924\u094d\u0924\u093f \u0915\u093e \u0938\u094d\u0925\u093e\u0928 \u0914\u0930 \u0935\u093f\u0935\u0930\u0923 \u0926\u0930\u094d\u091c \u0915\u0930\u0947\u0902\u0964',
-            resHeader:   'WAVES \u0935\u094d\u092f\u0935\u0939\u093e\u0930\u094d\u092f\u0924\u093e \u0930\u093f\u092a\u094b\u0930\u094d\u091f',
-            resSub:      '\u0924\u0948\u092f\u093e\u0930 \u0915\u093f\u092f\u093e \u0917\u092f\u093e:',
-            secAquifer:  '\u092d\u0942\u091c\u0932 \u090f\u0935\u0902 \u0938\u0948\u0932\u0924\u0924\u094d\u0935 \u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932',
-            outAq:       '\u092e\u0941\u0916\u094d\u092f \u0938\u0948\u0932\u0924\u0924\u094d\u0935 (Aquifer)',
-            outGw:       '\u092d\u0942\u091c\u0932 \u0938\u094d\u0924\u0930 \u0915\u0940 \u0917\u0939\u0930\u093e\u0908',
-            outRf:       '\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u0935\u0930\u094d\u0937\u093e',
-            outRoTitle:  '\u0905\u092a\u0935\u093e\u0939 (Runoff) \u0915\u094d\u0937\u092e\u0924\u093e',
-            secStructure:'\u0905\u0928\u0941\u0936\u0902\u0938\u093f\u0924 \u092a\u0941\u0928\u0930\u094d\u092d\u0930\u0923 \u0938\u0902\u0930\u091a\u0928\u093e',
-            outSt:       '\u0938\u0902\u0930\u091a\u0928\u093e \u0915\u093e \u092a\u094d\u0930\u0915\u093e\u0930',
-            outDim:      '\u0905\u0928\u0941\u0936\u0902\u0938\u093f\u0924 \u0906\u092f\u093e\u092e',
-            secCost:     '\u0932\u093e\u0917\u0924-\u0932\u093e\u092d \u0935\u093f\u0936\u094d\u0932\u0947\u0937\u0923',
-            outC1:       '\u0905\u0928\u0941\u092e\u093e\u0928\u093f\u0924 \u0938\u0947\u091f\u0905\u092a \u0932\u093e\u0917\u0924',
-            outC2:       '\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u092c\u091a\u0924',
-            outC3:       '\u092a\u0947\u092c\u0948\u0915 \u0905\u0935\u0927\u093f',
-            downloadBtn: '\u092a\u0942\u0930\u094d\u0923 \u092a\u0940\u0921\u0940\u090f\u092b \u0930\u093f\u092a\u094b\u0930\u094d\u091f \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u0930\u0947\u0902'
-        }
-    };
+    // report ref & meta
+    document.getElementById('report-ref').textContent =
+      'WAVES/' + new Date().getFullYear() + '/' + Math.floor(Math.random()*90000+10000);
+    document.getElementById('report-meta').textContent =
+      'Generated on ' + new Date().toLocaleDateString('en-IN', {day:'numeric',month:'long',year:'numeric'}) +
+      '  \u2022  ' + (gw.district || '') + ', ' + (gw.state || '');
 
-    function switchLanguage(lang) {
-        currentLang = lang;
-        const t = dictionary[lang];
+    // header
+    document.getElementById('out-user-name').textContent = name;
+    setVerdict(d.feasibility.verdict);
 
-        if (lang === 'en') {
-            document.getElementById('btn-lang-en').className = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-xs transition-all cursor-pointer';
-            document.getElementById('btn-lang-hi').className = 'px-3 py-1.5 text-xs font-bold rounded-lg text-sky-700 hover:bg-sky-100 transition-all cursor-pointer';
-        } else {
-            document.getElementById('btn-lang-hi').className = 'px-3 py-1.5 text-xs font-bold rounded-lg bg-blue-600 text-white shadow-xs transition-all cursor-pointer';
-            document.getElementById('btn-lang-en').className = 'px-3 py-1.5 text-xs font-bold rounded-lg text-sky-700 hover:bg-sky-100 transition-all cursor-pointer';
-        }
+    // runoff
+    document.getElementById('out-runoff').textContent = d.runoff.runoff_cubic_metres + ' m\u00b3';
 
-        document.getElementById('txt-subtitle').textContent      = t.subtitle;
-        document.getElementById('lbl-sec-personal').textContent  = t.secPersonal;
-        document.getElementById('lbl-name').textContent          = t.name;
-        document.getElementById('lbl-dwellers').textContent      = t.dwellers;
-        document.getElementById('lbl-sec-property').textContent  = t.secProperty;
-        document.getElementById('lbl-roof').textContent          = t.roof;
-        document.getElementById('lbl-space').textContent         = t.space;
-        document.getElementById('lbl-roof-type').textContent     = t.roofType;
-        document.getElementById('lbl-water-source').textContent  = t.waterSource;
-        document.getElementById('lbl-sec-location').textContent  = t.secLocation;
-        document.getElementById('btn-submit').textContent        = t.submitBtn;
-        document.getElementById('lbl-loading').textContent       = t.loading;
-        document.getElementById('lbl-empty-title').textContent   = t.emptyTitle;
-        document.getElementById('lbl-empty-body').textContent    = t.emptyBody;
-        document.getElementById('lbl-res-header').textContent    = t.resHeader;
-        document.getElementById('lbl-res-sub').textContent       = t.resSub;
-        document.getElementById('lbl-sec-aquifer').textContent   = t.secAquifer;
-        document.getElementById('lbl-out-aq').textContent        = t.outAq;
-        document.getElementById('lbl-out-gw').textContent        = t.outGw;
-        document.getElementById('lbl-out-rf').textContent        = t.outRf;
-        document.getElementById('lbl-out-ro-title').textContent  = t.outRoTitle;
-        document.getElementById('lbl-sec-structure').textContent = t.secStructure;
-        document.getElementById('lbl-out-st').textContent        = t.outSt;
-        document.getElementById('lbl-out-dim').textContent       = t.outDim;
-        document.getElementById('lbl-sec-cost').textContent      = t.secCost;
-        document.getElementById('lbl-out-c1').textContent        = t.outC1;
-        document.getElementById('lbl-out-c2').textContent        = t.outC2;
-        document.getElementById('lbl-out-c3').textContent        = t.outC3;
-        document.getElementById('lbl-download-btn').textContent  = t.downloadBtn;
-    }
+    // groundwater & rainfall
+    document.getElementById('out-aquifer').textContent     = gw.aquifer_type    || '\u2014';
+    document.getElementById('out-gwdepth').textContent     = gw.gwl_depth_mbgl  ? gw.gwl_depth_mbgl + ' m' : '\u2014';
+    document.getElementById('out-rainfall').textContent    = d.rainfall_source.annual_rainfall_mm.toLocaleString('en-IN') + ' mm';
+    document.getElementById('out-rainfall-year').textContent = 'Source: Open-Meteo (' + d.rainfall_source.year + ')';
+    document.getElementById('out-well-distance').textContent = gw.distance_km ? gw.distance_km + ' km away' : '\u2014';
+    document.getElementById('out-well-name').textContent   = gw.station_name ? gw.station_name + ', ' + gw.district : '\u2014';
 
-    // ── helpers ──────────────────────────────────────────────
-    function formatStructureType(raw) {
-        var map = {
-            'recharge_pit':    'Recharge Pit',
-            'recharge_trench': 'Recharge Trench',
-            'recharge_shaft':  'Recharge Shaft'
-        };
-        return map[raw] || raw;
-    }
+    // structure
+    document.getElementById('out-struct-type').textContent = fmtStructure(d.structure.structure_type);
+    document.getElementById('out-struct-dims').textContent = fmtDims(d.structure.dimensions);
+    document.getElementById('out-struct-note').textContent = d.structure.note || '';
 
-    function formatDimensions(dims) {
-        if (dims.diameter_m) {
-            return 'Diameter: ' + dims.diameter_m + 'm, Depth: ' + dims.depth_m + 'm';
-        }
-        return 'Length: ' + dims.length_m + 'm, Width: ' + dims.width_m + 'm, Depth: ' + dims.depth_m + 'm';
-    }
+    // space warning
+    var sw = document.getElementById('space-warning');
+    var tl = d.structure.dimensions.length_m || 0;
+    if (d.structure.structure_type === 'recharge_trench' && availSpace > 0 && availSpace < tl) {
+      sw.textContent = '\u26a0\ufe0f Recommended trench requires ' + tl + ' m run but only ' + availSpace + ' m\u00b2 is available. Consider a recharge shaft.';
+      sw.classList.add('visible');
+    } else { sw.classList.remove('visible'); }
 
-    function verdictBadge(verdict) {
-        var map = {
-            'fully_feasible':     { text: 'Fully Feasible',     cls: 'bg-emerald-100 text-emerald-800' },
-            'partially_feasible': { text: 'Partially Feasible', cls: 'bg-yellow-100 text-yellow-800'   },
-            'low_feasibility':    { text: 'Low Feasibility',    cls: 'bg-red-100 text-red-700'         }
-        };
-        return map[verdict] || { text: verdict, cls: 'bg-slate-100 text-slate-700' };
-    }
+    // cost
+    document.getElementById('out-cost-setup').textContent   = inr(d.cost.total_cost_inr);
+    document.getElementById('out-cost-base').textContent    = inr(d.cost.construction_cost);
+    document.getElementById('out-cost-misc').textContent    = inr(d.cost.miscellaneous_20pct);
+    document.getElementById('out-cost-savings').textContent = inr(d.cost.annual_savings_inr) + ' / yr';
+    document.getElementById('out-cost-payback').textContent = d.cost.payback_years + ' years';
 
-    function downloadPDF() {
-        var name = document.getElementById('out-user-name').textContent || 'Report';
-        var originalTitle = document.title;
-        document.title = 'WAVES_Report_' + name + '_' + new Date().toISOString().slice(0, 10);
-        window.print();
-        document.title = originalTitle;
-    }
+    // show results
+    document.getElementById('panel-results').style.display = 'block';
+    document.getElementById('panel-results').classList.add('visible');
 
-    // ── main computation ─────────────────────────────────────
-    async function processComputation(event) {
-        event.preventDefault();
-
-        var name        = document.getElementById('input-name').value;
-        var roofArea    = parseFloat(document.getElementById('input-roof').value);
-        var dwellers    = parseInt(document.getElementById('input-dwellers').value);
-        var availSpace  = parseFloat(document.getElementById('input-space').value) || 0;
-        var roofType    = document.getElementById('input-roof-type').value;
-        var waterSource = document.getElementById('input-water-source').value;
-
-        document.getElementById('panel-empty').classList.add('hidden-element');
-        document.getElementById('panel-results').classList.add('hidden-element');
-        document.getElementById('panel-loading').classList.remove('hidden-element');
-
-        var loadingMessages = [
-            'Fetching rainfall data...',
-            'Querying groundwater stations...',
-            'Computing recharge structure...',
-            'Running WAVES Sizing Engine...'
-        ];
-        var msgIndex = 0;
-        var msgInterval = setInterval(function() {
-            msgIndex = (msgIndex + 1) % loadingMessages.length;
-            var el = document.getElementById('lbl-loading');
-            if (el) el.textContent = loadingMessages[msgIndex];
-        }, 700);
-
-        try {
-            var response = await fetch('http://localhost:3000/api/estimate', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    latitude:     selectedLat  || 18.5204,
-                    longitude:    selectedLon  || 73.8567,
-                    roof_area_m2: roofArea,
-                    roof_type:    roofType,
-                    num_dwellers: dwellers,
-                    water_source: waterSource
-                })
-            });
-
-            if (!response.ok) throw new Error('API returned ' + response.status);
-
-            var data = await response.json();
-
-            var gw = data.groundwater || {};
-            var badge = verdictBadge(data.feasibility.verdict);
-
-            document.getElementById('out-user-name').textContent    = name;
-            document.getElementById('out-aquifer').textContent      = gw.aquifer_type    || '\u2014';
-            document.getElementById('out-gwdepth').textContent      = gw.gwl_depth_mbgl  ? gw.gwl_depth_mbgl + ' mbgl' : '\u2014';
-            document.getElementById('out-rainfall').textContent     = data.rainfall_source.annual_rainfall_mm.toLocaleString('en-IN') + ' mm / yr';
-            document.getElementById('out-well-distance').textContent= gw.distance_km     ? gw.distance_km + ' km away' : '\u2014';
-            document.getElementById('out-well-name').textContent    = gw.station_name    ? gw.station_name + ', ' + gw.district : '\u2014';
-            document.getElementById('out-runoff').textContent       = data.runoff.runoff_cubic_metres + ' m\u00B3 / year';
-            document.getElementById('out-struct-type').textContent  = formatStructureType(data.structure.structure_type);
-            document.getElementById('out-struct-dims').textContent  = formatDimensions(data.structure.dimensions);
-            document.getElementById('out-cost-setup').textContent   = '\u20B9' + data.cost.total_cost_inr.toLocaleString('en-IN');
-            document.getElementById('out-cost-savings').textContent = '\u20B9' + data.cost.annual_savings_inr.toLocaleString('en-IN');
-            document.getElementById('out-cost-payback').textContent = data.cost.payback_years + ' Yrs';
-
-            var badgeEl = document.getElementById('feasibility-badge');
-            badgeEl.textContent = badge.text;
-            badgeEl.className   = 'text-xs font-bold px-2 py-0.5 rounded-md ' + badge.cls;
-
-            // space warning
-            var warningEl = document.getElementById('space-warning');
-            var trenchLen = data.structure.dimensions.length_m || 0;
-            if (data.structure.structure_type === 'recharge_trench' && availSpace > 0 && availSpace < trenchLen) {
-                warningEl.textContent = 'Warning: Recommended trench needs ' + trenchLen + ' m but you have only ' + availSpace + ' m available. Consider a recharge shaft instead.';
-                warningEl.classList.remove('hidden-element');
-            } else {
-                warningEl.classList.add('hidden-element');
-            }
-
-        } catch (err) {
-            document.getElementById('panel-loading').classList.add('hidden-element');
-            document.getElementById('panel-empty').classList.remove('hidden-element');
-            document.getElementById('lbl-empty-title').textContent = 'Connection Error';
-            document.getElementById('lbl-empty-body').textContent  = 'Could not reach WAVES backend. Make sure Docker is running. ' + err.message;
-            clearInterval(msgInterval);
-            return;
-        } finally {
-            clearInterval(msgInterval);
-            document.getElementById('panel-loading').classList.add('hidden-element');
-            document.getElementById('panel-results').classList.remove('hidden-element');
-        }
-    }
+  } catch(err) {
+    document.getElementById('panel-empty').classList.remove('hidden');
+    document.getElementById('lbl-empty-title').textContent = 'Connection Error';
+    document.getElementById('lbl-empty-body').textContent  =
+      'Could not reach the WAVES backend. Ensure Docker is running and try again. \u2014 ' + err.message;
+  } finally {
+    clearInterval(msgTimer);
+    document.getElementById('panel-loading').classList.remove('visible');
+  }
+}
 </script>
 </body>
 </html>
+

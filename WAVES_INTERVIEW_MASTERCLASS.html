@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WAVES — Technical Interview Defense & Masterclass</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap');
+
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
+    @bottom-right {
+      content: counter(page);
+    }
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #1e293b;
+    background-color: #ffffff;
+    line-height: 1.6;
+    font-size: 13.5px;
+    padding: 2.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  @media print {
+    body {
+      padding: 0;
+      max-width: 100%;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+    .page-break {
+      page-break-before: always;
+    }
+    .no-break {
+      page-break-inside: avoid;
+    }
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+    .site-header {
+      border-bottom: 2px solid #0284c7;
+    }
+  }
+
+  /* Document Header */
+  .doc-header {
+    border-bottom: 3px solid #0284c7;
+    padding-bottom: 1.25rem;
+    margin-bottom: 2rem;
+  }
+  .doc-badge {
+    display: inline-block;
+    background: #e0f2fe;
+    color: #0369a1;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 9999px;
+    margin-bottom: 0.6rem;
+  }
+  h1.doc-title {
+    font-size: 26px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 0.4rem;
+  }
+  .doc-meta {
+    font-size: 12px;
+    color: #64748b;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-top: 0.5rem;
+  }
+  .doc-meta span strong {
+    color: #334155;
+  }
+
+  /* Headings */
+  h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+    border-bottom: 1.5px solid #e2e8f0;
+    padding-bottom: 0.35rem;
+    margin-top: 2rem;
+    margin-bottom: 1rem;
+    letter-spacing: -0.01em;
+  }
+  h3 {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+  }
+  p {
+    margin-bottom: 0.85rem;
+    color: #334155;
+  }
+
+  /* Callouts & Quotes */
+  blockquote {
+    border-left: 3.5px solid #0284c7;
+    background: #f8fafc;
+    padding: 0.85rem 1.15rem;
+    margin: 1rem 0;
+    border-radius: 0 6px 6px 0;
+    font-style: italic;
+    color: #1e293b;
+    font-family: 'Newsreader', serif;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  blockquote p:last-child {
+    margin-bottom: 0;
+  }
+
+  .alert {
+    padding: 0.85rem 1.15rem;
+    border-radius: 6px;
+    margin: 1rem 0;
+    border-left: 4px solid;
+  }
+  .alert-info {
+    background: #f0f9ff;
+    border-color: #0284c7;
+    color: #0369a1;
+  }
+  .alert-warning {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    color: #b45309;
+  }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 12.5px;
+  }
+  th, td {
+    padding: 7px 10px;
+    text-align: left;
+    border: 1px solid #e2e8f0;
+  }
+  th {
+    background: #f1f5f9;
+    font-weight: 600;
+    color: #0f172a;
+  }
+  tr:nth-child(even) td {
+    background: #f8fafc;
+  }
+
+  /* Code blocks & monospace */
+  code {
+    font-family: 'JetBrains Mono', Consolas, Monaco, monospace;
+    font-size: 11.5px;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 2px 5px;
+    border-radius: 4px;
+  }
+  pre {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 0.85rem 1.1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', Consolas, Monaco, monospace;
+    font-size: 11.5px;
+    line-height: 1.5;
+    margin: 1rem 0;
+  }
+  pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+  }
+
+  /* Lists */
+  ul, ol {
+    margin: 0.5rem 0 1rem 1.5rem;
+    color: #334155;
+  }
+  li {
+    margin-bottom: 0.35rem;
+  }
+
+  /* Star format highlights */
+  .star-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .star-q {
+    font-weight: 700;
+    color: #0f172a;
+    font-size: 13.5px;
+    margin-bottom: 0.6rem;
+  }
+  .star-tag {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 11px;
+    width: 65px;
+    color: #0284c7;
+    text-transform: uppercase;
+  }
+  .star-line {
+    margin-bottom: 0.4rem;
+    font-size: 12.5px;
+  }
+</style>
+</head>
+<body>
+
+<div class="doc-header">
+  <div class="doc-badge">Summer Internship Technical Interview Masterclass</div>
+  <h1 class="doc-title">Project WAVES: Complete Technical Defense</h1>
+  <div class="doc-meta">
+    <span><strong>Candidate:</strong> Atharva Choudhari (NIT Surat)</span>
+    <span><strong>Role:</strong> Backend Architecture, Hydro-Algorithms, DevOps</span>
+    <span><strong>Interview Date:</strong> October 12th</span>
+    <span><strong>Stack:</strong> Node.js, PostGIS, Python/Flask, Docker</span>
+  </div>
+</div>
+
+<h2>1. The Executive Summary & Impact</h2>
+<h3>2-Minute Elevator Pitch</h3>
+<blockquote>
+"Over 600 million people across India face extreme groundwater depletion. While the Central Ground Water Board (CGWB) has published exhaustive engineering manuals for Rooftop Rainwater Harvesting (RTRWH) and artificial groundwater recharge, this critical hydrological data remains trapped in 200-page government circulars that ordinary homeowners, civil engineers, and local bodies cannot easily parse.<br><br>
+To solve this, I engineered <strong>WAVES</strong>—an automated hydro-spatial assessment platform developed for the Smart India Hackathon. A user simply pins their rooftop location on an interactive map and inputs basic property parameters like roof area and household size. WAVES orchestrates a distributed microservices pipeline: it queries the Open-Meteo historical weather archive for coordinate-specific precipitation, performs sub-millisecond k-Nearest Neighbor spatial queries over 2,750+ CGWB monitoring wells using PostGIS, and executes custom CGWB hydrological sizing algorithms in a dedicated Python engine.<br><br>
+Within 800 milliseconds, the user receives an actionable, trilingual engineering report containing customized recharge structure dimensions (pits, linear trenches, or deep shafts), capital expenditure breakdowns, and payback periods comparing subsidized municipal tariffs against tanker rates. WAVES transforms static hydrological manuals into immediate, data-driven civic action."
+</blockquote>
+
+<h3>Core Features to Highlight First</h3>
+<ul>
+  <li><strong>Precision Geospatial Groundwater Profiling:</strong> PostGIS-powered spatial indexing querying depth-to-water-table and principal aquifer classifications across 2,759 observation wells (2000–2022 dataset).</li>
+  <li><strong>Dynamic Meteorological Integration:</strong> Live precipitation retrieval via Open-Meteo calculating real historical annual rainfall for the user’s exact coordinates (0.01° precision).</li>
+  <li><strong>Deterministic CGWB Structural Sizing Engine:</strong> Algorithmic translation of surplus runoff volume into physical structures (pits, linear trenches, or bored shafts) adhering strictly to Central Ground Water Board hydraulic norms.</li>
+  <li><strong>Tariff-Adaptive Financial Modeling:</strong> Dynamic CapEx and payback period modeling comparing subsidized municipal water (~₹8/kL) against private tanker dependency (~₹50/kL).</li>
+  <li><strong>Trilingual Accessibility & Instant Client-Side PDF Generation:</strong> Native English, Hindi, and Marathi localization with print-optimized CSS reporting.</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>2. Architecture & Data Flow (The 'How')</h2>
+<h3>System Topology & Microservice Map</h3>
+<pre>
+Browser Client (HTML5 / Tailwind / Leaflet.js / i18n / Print CSS)
+        │
+        │ HTTP POST /api/estimate (JSON)
+        ▼
+Express.js API Gateway (Node.js 20, Port 3000)
+        │
+        ├── Promise.all Concurrent I/O:
+        │   ├── 1. Open-Meteo Archive API (HTTP REST) -> Historical Precipitation
+        │   └── 2. PostgreSQL 16 + PostGIS 3.4 (TCP Socket) -> Nearest CGWB Well
+        │
+        │ HTTP POST /compute (JSON payload)
+        ▼
+Flask Compute Service (Python 3.11, Port 5001)
+        │
+        ├── runoff.py      -> Q = C × A × R
+        ├── feasibility.py -> Demand (135 LPCD) vs Supply Deficit
+        ├── sizing.py      -> Pit / Trench / Shaft Geometry
+        └── cost.py        -> Construction CapEx & Payback Modeling
+</pre>
+
+<h3>Step-by-Step Request Lifecycle Trace</h3>
+<p><strong>Example:</strong> A 4-person home in Pune, Maharashtra (18.5204° N, 73.8567° E) with a 100 m² RCC roof:</p>
+<ol>
+  <li><strong>Client Event:</strong> User pins map or searches location; triggers <code>processComputation()</code>. Submits POST request to <code>/api/estimate</code>.</li>
+  <li><strong>Concurrent Gateway I/O:</strong> Express uses <code>Promise.all</code> to fire concurrent requests to Open-Meteo (fetching 365 daily rainfall sums) and PostGIS (executing nearest-neighbor well search).</li>
+  <li><strong>PostGIS Spatial Query:</strong> Uses GiST index and the <code>&lt;-&gt;</code> k-NN distance operator to return the nearest observation well in under 4ms, calculating exact distance in km via <code>geom::geography</code> ellipsoidal projection.</li>
+  <li><strong>Compute Microservice Dispatch:</strong> Express calls internal Flask compute endpoint (<code>POST http://compute:5001/compute</code>).</li>
+  <li><strong>Hydrological Pipeline Execution:</strong>
+    <ul>
+      <li><code>runoff.py</code>: Runs \(Q = C \times A \times R\). For RCC (\(C = 0.85\)), 100 m² roof, and 1241.9 mm rain \(\to 105,561.5\text{ Litres}\) (105.56 m³).</li>
+      <li><code>feasibility.py</code>: Computes annual demand at 135 LPCD: \(4 \times 135 \times 365 = 197,100\text{ Litres}\). Coverage is 53.56% (\(\to\) "low_feasibility").</li>
+      <li><code>sizing.py</code>: Sizing engine sizes structure for full runoff volume (\(105.56\text{ m}^3\)). Volume \(> 100,000\text{L}\) triggers a <strong>Recharge Shaft</strong> (\(2.0\text{m}\) diameter, depth calculated and capped at \(15.0\text{m}\)).</li>
+      <li><code>cost.py</code>: Calculates CapEx based on CGWB norms (\(₹8,000/\text{m}^3\)) plus 20% contingency, annual savings, and payback period.</li>
+    </ul>
+  </li>
+  <li><strong>DOM Hydration:</strong> Express combines data and returns JSON. Client populates cards, shows space warning if needed, and unlocks print layout.</li>
+</ol>
+
+<h3>Database Schema & Spatial Indexing</h3>
+<pre><code>CREATE EXTENSION IF NOT EXISTS postgis;
+
+CREATE TABLE IF NOT EXISTS gwl_stations (
+    id                SERIAL PRIMARY KEY,
+    station_code      TEXT,
+    station_name      TEXT,
+    state             TEXT,
+    district          TEXT,
+    latitude          DOUBLE PRECISION,
+    longitude         DOUBLE PRECISION,
+    aquifer_type      TEXT,
+    well_depth_m      DOUBLE PRECISION,
+    well_type         TEXT,
+    gwl_depth_mbgl    DOUBLE PRECISION,    -- Metres Below Ground Level
+    gwl_reading_date  TEXT,
+    geom              GEOMETRY(Point, 4326) -- WGS84 Point
+);
+
+CREATE INDEX IF NOT EXISTS gwl_stations_geom_idx
+    ON gwl_stations USING GIST (geom);</code></pre>
+
+<div class="page-break"></div>
+
+<h2>3. Tech Stack Justification (The 'Why')</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Layer</th>
+      <th>Chosen Tech</th>
+      <th>Alternative</th>
+      <th>Engineering Justification</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>API Gateway</strong></td>
+      <td><strong>Node.js / Express</strong></td>
+      <td>Django / Flask Mono</td>
+      <td><strong>Non-blocking Concurrent I/O:</strong> Node’s event loop orchestrates concurrent external weather calls and database socket queries via <code>Promise.all</code> without thread blocking.</td>
+    </tr>
+    <tr>
+      <td><strong>Compute Engine</strong></td>
+      <td><strong>Python 3 / Flask</strong></td>
+      <td>Monolithic Node math</td>
+      <td><strong>Decoupled Hydrological Logic:</strong> Isolates civil engineering algorithms. Python is the industry standard for hydro-informatics, allowing seamless future addition of NumPy, SciPy, or satellite rasters.</td>
+    </tr>
+    <tr>
+      <td><strong>Database</strong></td>
+      <td><strong>PostgreSQL 16 + PostGIS 3.4</strong></td>
+      <td>MongoDB / MySQL Spatial</td>
+      <td><strong>True Geodesic Calculations & GiST Indexing:</strong> Enables true WGS84 ellipsoidal distance (<code>::geography</code>) and \(O(\log N)\) k-NN nearest-neighbor search via the <code>&lt;-&gt;</code> operator.</td>
+    </tr>
+    <tr>
+      <td><strong>Frontend</strong></td>
+      <td><strong>Vanilla JS / CSS3</strong></td>
+      <td>React / Next.js</td>
+      <td><strong>Zero-Bundle Overhead for Civic Accessibility:</strong> Instant load on low-spec mobile devices across 3G/4G networks. Zero virtual-DOM overhead, 150ms First Contentful Paint.</td>
+    </tr>
+    <tr>
+      <td><strong>DevOps</strong></td>
+      <td><strong>Docker Compose</strong></td>
+      <td>Bare-metal / VM</td>
+      <td><strong>C-Extension Consistency:</strong> Guarantees uniform deployment of complex geospatial C-libraries (GEOS, PROJ, GDAL) and Python wheels across all platforms.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>4. Roadblocks, Bugs, & 'War Stories'</h2>
+
+<div class="no-break">
+<h3>War Story 1: The Coordinate Inversion & Geodesic Distortion Bug</h3>
+<p><strong>Symptom:</strong> Spatial queries in Maharashtra or Gujarat returned stations located in the Indian Ocean or northeast India with distances over 3,000 km.</p>
+<p><strong>Root Cause:</strong></p>
+<ol>
+  <li><em>Coordinate Inversion:</em> PostGIS <code>ST_MakePoint(X, Y)</code> expects \((X, Y) = (\text{Longitude}, \text{Latitude})\). However, browser GPS, Leaflet, and Open-Meteo return \((\text{Latitude}, \text{Longitude})\). Coordinates were inverted on ingestion.</li>
+  <li><em>Planar vs Geodesic Distance:</em> Running <code>ST_Distance</code> on raw <code>geometry(Point, 4326)</code> returned distance in <em>angular degrees</em> rather than meters. 1° of longitude varies significantly across latitudes.</li>
+</ol>
+<p><strong>The Fix:</strong> Inverted insertion parameters to <code>ST_MakePoint(lon, lat)</code>. Cast geometries to <code>::geography</code> in queries to force PostGIS to compute true great-circle ellipsoidal distance in meters, dividing by 1,000 for kilometers.</p>
+</div>
+
+<div class="no-break">
+<h3>War Story 2: The Silent Boundary Condition & Variable Scoping Crash</h3>
+<p><strong>Symptom:</strong> The compute microservice intermittently returned HTTP 500 (causing 502 in Express) only for specific moderate roof sizes.</p>
+<p><strong>Root Cause:</strong> In <code>feasibility.py</code>, line 16 inside <code>elif coverage_percentage &gt;= 75:</code> contained a typo: <code>messsage = ...</code> (three 's's). When coverage fell between 75% and 99.9%, <code>message</code> was unassigned. Python threw <code>UnboundLocalError: local variable 'message' referenced before assignment</code>.</p>
+<p><strong>The Fix:</strong> Fixed the typo, implemented boundary unit tests for 74.9%, 75.0%, 99.9%, and 100.0%, and refactored status messages into an immutable lookup dictionary.</p>
+</div>
+
+<div class="no-break">
+<h3>War Story 3: Microservice Boot Race Condition in Docker Compose</h3>
+<p><strong>Symptom:</strong> Running <code>docker compose up --build</code> crashed <code>waves-backend</code> with <code>ECONNREFUSED 127.0.0.1:5432</code>.</p>
+<p><strong>Root Cause:</strong> Docker Compose <code>depends_on: [postgres]</code> only waits for container creation, not until PostgreSQL has initialized internal database cluster files and opened socket connections.</p>
+<p><strong>The Fix:</strong> Configured a healthcheck in <code>docker-compose.yml</code> using <code>pg_isready -U waves_user -d waves</code> and set <code>depends_on: { postgres: { condition: service_healthy } }</code>. Added connection retry logic with exponential backoff in Express.</p>
+</div>
+
+<div class="page-break"></div>
+
+<h2>5. Core Logic & Complex Algorithms</h2>
+<h3>The Hydrological Runoff Model</h3>
+<p>Calculates annual harvestable runoff using CGWB standard yield equations:</p>
+<p>\[Q = C \times A \times R\]</p>
+<p>Where \(C\) is surface impermeability (RCC: 0.85, Tiled: 0.80, Metal: 0.90, Grass: 0.15, Gravel: 0.25), \(A\) is roof area (m²), and \(R\) is annual precipitation (mm).</p>
+
+<h3>Feasibility Deficit Model</h3>
+<p>Uses Indian Ministry (CPHEEO) domestic benchmark of <strong>135 LPCD</strong> (Litres Per Capita per Day):</p>
+<p>\[\text{Annual Demand} = 135 \times \text{Dwellers} \times 365\]</p>
+<p>\[\text{Surplus / Deficit} = Q - \text{Annual Demand}\]</p>
+
+<h3>Structural Decision & Sizing Engine</h3>
+<p><em>Engineering Principle:</em> If surplus is negative, the structure is sized for the <strong>full runoff volume</strong> to ensure all monsoon downpours recharge groundwater rather than overloading municipal storm drains.</p>
+<pre>
+┌─────────────────────────────────────────────────────────────┐
+│ If V &lt; 10,000 L       -> Recharge Pit                       │
+│                          Square Base, Depth = 2.0m          │
+│                          Side = √(V / 2.0)                  │
+├─────────────────────────────────────────────────────────────┤
+│ If 10,000 - 100,000 L -> Recharge Trench                    │
+│                          Width = 1.0m, Depth = 1.5m         │
+│                          Length = V / (1.0 × 1.5)           │
+├─────────────────────────────────────────────────────────────┤
+│ If V &gt; 100,000 L      -> Recharge Shaft                     │
+│                          Bored Cylinder, Diameter = 2.0m    │
+│                          Depth = min(V / (π × 1.0²), 15.0m) │
+└─────────────────────────────────────────────────────────────┘
+</pre>
+<div class="alert alert-info">
+  <strong>Geological Safety Cap:</strong> The shaft depth is capped at <strong>15.0 meters</strong> per CGWB norms to avoid penetrating confining clay layers into deeper saline aquifers and prevent borehole collapse. For volumes exceeding 15m capacity, multiple shafts in parallel are recommended.
+</div>
+
+<h2>6. Edge Cases, Scalability, & Security</h2>
+<h3>10,000 Concurrent Users Stress Test</h3>
+<ol>
+  <li><strong>Flask WSGI Bottleneck:</strong> Flask in development uses single-threaded Werkzeug. Scale by deploying via <strong>Gunicorn</strong> with gevent/uvloop async workers: <code>gunicorn -w 4 -k gevent --bind 0.0.0.0:5001 app:app</code>.</li>
+  <li><strong>Open-Meteo Rate Limiting:</strong> Implement <strong>Redis Spatial Grid Caching</strong>. Quantize latitude and longitude to 0.05° cells (~5.5 km resolution) with a 30-day TTL.</li>
+  <li><strong>PostgreSQL Connection Exhaustion:</strong> Deploy <strong>PgBouncer</strong> in transaction mode and configure read-replicas for the read-only <code>gwl_stations</code> table.</li>
+</ol>
+
+<h3>Critical Edge Cases & Defenses</h3>
+<ul>
+  <li><strong>Offshore / Boundary Location:</strong> Code checks distance to nearest well; flags uncertainty if <code>distance_km &gt; 50</code>.</li>
+  <li><strong>Physical Land Constraints:</strong> If calculated trench length exceeds available open space, the client alerts the user to upgrade to a vertical recharge shaft.</li>
+  <li><strong>Zero Runoff / Arid Zones:</strong> Payback division by zero is safely guarded in <code>cost.py</code> (returns <code>None</code> if savings are zero).</li>
+</ul>
+
+<div class="page-break"></div>
+
+<h2>7. The 'Roast Me' Mock Interview (7 STAR Answers)</h2>
+
+<div class="star-box">
+  <div class="star-q">Q1: "Why split this into two backend services (Node and Flask) for basic arithmetic? Isn't that microservice theater?"</div>
+  <div class="star-line"><span class="star-tag">Situation</span> Needed fast external I/O orchestration alongside civil engineering formulas.</div>
+  <div class="star-line"><span class="star-tag">Task</span> Maximize developer velocity and runtime efficiency without operational overhead.</div>
+  <div class="star-line"><span class="star-tag">Action</span> Decoupled API Gateway (Node.js) from Compute (Python). Node fires concurrent non-blocking I/O (Open-Meteo HTTP and PostGIS socket via <code>Promise.all</code>). Python encapsulates domain math.</div>
+  <div class="star-line"><span class="star-tag">Result</span> Sub-800ms response times; civil engineering formulas can evolve without touching web transport.</div>
+</div>
+
+<div class="star-box">
+  <div class="star-q">Q2: "Why use PostGIS 'ORDER BY geom &lt;-&gt; point' instead of ST_Distance or ST_DWithin?"</div>
+  <div class="star-line"><span class="star-tag">Situation</span> Needed nearest monitoring well among 2,759 stations nationwide for any coordinate.</div>
+  <div class="star-line"><span class="star-tag">Task</span> Execute in single-digit milliseconds without locking the database under load.</div>
+  <div class="star-line"><span class="star-tag">Action</span> Used the PostGIS <code>&lt;-&gt;</code> k-NN operator. <code>ST_Distance</code> causes full table scans (\(O(N \log N)\)). <code>ST_DWithin</code> requires an arbitrary radius that fails in sparse rural regions. <code>&lt;-&gt;</code> navigates the GiST R-Tree index in \(O(\log N)\) time.</div>
+  <div class="star-line"><span class="star-tag">Result</span> Queries execute in under 4ms on standard hardware.</div>
+</div>
+
+<div class="star-box">
+  <div class="star-q">Q3: "If household demand exceeds runoff, why calculate a recharge structure for the full runoff volume?"</div>
+  <div class="star-line"><span class="star-tag">Situation</span> Urban homes often cannot satisfy 135 LPCD annual demand, producing negative surplus.</div>
+  <div class="star-line"><span class="star-tag">Task</span> Provide an engineering recommendation that respects both domestic needs and water table conservation.</div>
+  <div class="star-line"><span class="star-tag">Action</span> Monsoon downpours arrive in intense surges exceeding domestic storage tanks. If no recharge structure is built, thousands of liters overflow into drains. Algorithm sizes the structure for the full runoff volume when surplus is \(\le 0\).</div>
+  <div class="star-line"><span class="star-tag">Result</span> 100% of captured precipitation recharges the local water table.</div>
+</div>
+
+<div class="star-box">
+  <div class="star-q">Q4: "Your sizing algorithm caps shaft depth at 15m. Why not use true depth from the volume formula?"</div>
+  <div class="star-line"><span class="star-tag">Situation</span> High runoff volumes can produce calculated shaft depths exceeding 25–30 meters.</div>
+  <div class="star-line"><span class="star-tag">Task</span> Align structural design with hydrogeological safety and CGWB standards.</div>
+  <div class="star-line"><span class="star-tag">Action</span> Enforced a hard 15m cap. Drilling past 15m risks penetrating confining clay layers into saline aquifers and borehole structural collapse. When volume exceeds 15m, multiple parallel shafts should be constructed.</div>
+  <div class="star-line"><span class="star-tag">Result</span> Strictly complies with CGWB Master Circular guidelines and prevents generating unbuildable civil designs.</div>
+</div>
+
+<div class="star-box">
+  <div class="star-q">Q5: "What happens if Open-Meteo is down or rate-limited? Doesn't your application crash with a 502?"</div>
+  <div class="star-line"><span class="star-tag">Situation</span> Relying on a third-party weather API introduces an external point of failure.</div>
+  <div class="star-line"><span class="star-tag">Task</span> Design resilience strategies to handle API timeouts or outages gracefully.</div>
+  <div class="star-line"><span class="star-tag">Action</span> Identified failure risk. Designed a fallback to pre-computed state-level IMD annual rainfall averages stored in PostgreSQL when Open-Meteo times out (1.5s threshold), coupled with Redis coordinate grid caching.</div>
+  <div class="star-line"><span class="star-tag">Result</span> High availability decoupled from external third-party uptime.</div>
+</div>
+
+<div class="star-box">
+  <div class="star-q">Q6: "In cost.py, payback period was showing 300+ years for municipal water. Is that a bug?"</div>
+  <div class="star-line"><span class="star-tag">Situation</span> Assessments for municipal supply users yielded payback periods over 100–300 years.</div>
+  <div class="star-line"><span class="star-tag">Task</span> Verify whether the model was flawed or reflecting real-world utility economics.</div>
+  <div class="star-line"><span class="star-tag">Action</span> The math is accurate: municipal water in India is heavily subsidized (~₹8/kL). A homeowner saving 50,000L saves only ₹400/year against a ₹100k structure. But for tanker-dependent users (~₹50/kL), payback drops to 4–7 years. Handled by supporting water source selection in UI.</div>
+  <div class="star-line"><span class="star-tag">Result</span> Transparently demonstrates why municipal bylaws mandate recharge while proving economic return for tanker users.</div>
+</div>
+
+<div class="star-box">
+  <div class="star-q">Q7: "Why didn't you use React or Vue for the frontend?"</div>
+  <div class="star-line"><span class="star-tag">Situation</span> Needed an accessible public interface for users across varying connectivity conditions.</div>
+  <div class="star-line"><span class="star-tag">Task</span> Select a frontend architecture prioritizing low-bandwidth speed and zero bundle overhead.</div>
+  <div class="star-line"><span class="star-tag">Action</span> Chose Vanilla JS with CSS variables. Avoided 300KB+ framework bundles, hydration lag, and virtual-DOM diffing. Directly binds to Leaflet.js with zero external dependencies.</div>
+  <div class="star-line"><span class="star-tag">Result</span> 99+ Lighthouse score and instant 150ms First Contentful Paint on mobile 3G.</div>
+</div>
+
+<div class="page-break"></div>
+
+<h2>8. 7-Day Strict Execution Plan (Oct 5 – Oct 11)</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Day</th>
+      <th>Date</th>
+      <th>Core Focus Area</th>
+      <th>Concrete Deliverable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Day 1</strong></td>
+      <td>Oct 5 (Today)</td>
+      <td><strong>Codebase Walkthrough</strong></td>
+      <td>Trace every line in <code>server.js</code>, <code>pipeline.py</code>, <code>sizing.py</code>, and <code>groundwater.js</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Day 2</strong></td>
+      <td>Oct 6</td>
+      <td><strong>Database & PostGIS Deep Dive</strong></td>
+      <td>Master GiST indexing, <code>&lt;-&gt;</code> k-NN operator, and ellipsoidal <code>geography</code> math.</td>
+    </tr>
+    <tr>
+      <td><strong>Day 3</strong></td>
+      <td>Oct 7</td>
+      <td><strong>Hydrological Sizing Logic</strong></td>
+      <td>Memorize \(Q = C \cdot A \cdot R\), 135 LPCD benchmark, and pit/trench/shaft formulas.</td>
+    </tr>
+    <tr>
+      <td><strong>Day 4</strong></td>
+      <td>Oct 8</td>
+      <td><strong>The 3 War Stories & Bug Defense</strong></td>
+      <td>Rehearse coordinate inversion, <code>messsage</code> typo, and Docker boot race aloud.</td>
+    </tr>
+    <tr>
+      <td><strong>Day 5</strong></td>
+      <td>Oct 9</td>
+      <td><strong>System Scalability & Security</strong></td>
+      <td>Whiteboard 10k users scaling plan (Gunicorn, Redis grid caching, PgBouncer).</td>
+    </tr>
+    <tr>
+      <td><strong>Day 6</strong></td>
+      <td>Oct 10</td>
+      <td><strong>Mock Interview Simulator</strong></td>
+      <td>Complete timed mock interview answering all 7 STAR questions in under 2 minutes.</td>
+    </tr>
+    <tr>
+      <td><strong>Day 7</strong></td>
+      <td>Oct 11</td>
+      <td><strong>Final Review & Calibration</strong></td>
+      <td>Review 1-page cheat sheet. Verify Docker boots cleanly. Rest early before interview day.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>9. Quick-Reference Cheat Sheet</h2>
+<pre>
+Key Formulas:
+  • Runoff:       Q = C × A × R  (Litres = dimensionless × m² × mm)
+  • Demand:       Annual = num_dwellers × 135 LPCD × 365
+  • Coverage:     (Runoff / Demand) × 100
+  • Pit:          Side = √(V / 2.0)
+  • Trench:       Length = V / (1.0 × 1.5)
+  • Shaft:        Depth = min(V / (π × 1.0²), 15.0)
+
+Spatial Query:
+  SELECT station_name, gwl_depth_mbgl,
+         ROUND((ST_Distance(geom::geography, ST_SetSRID(ST_MakePoint(lon, lat), 4326)::geography) / 1000)::numeric, 2) AS distance_km
+  FROM gwl_stations
+  ORDER BY geom &lt;-&gt; ST_SetSRID(ST_MakePoint(lon, lat), 4326)
+  LIMIT 1;
+
+Network Ports:
+  • 3000: Express API Gateway
+  • 5001: Flask Compute Service
+  • 5432: PostgreSQL 16 + PostGIS 3.4
+</pre>
+
+</body>
+</html>

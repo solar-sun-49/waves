@@ -15,6 +15,7 @@ WAVES bridges this critical gap. By inputting the roof area, geographic location
 ## Key Features
 
 * **Interactive Map Picker:** Click-to-pin geolocation across India utilizing Leaflet.js and OpenStreetMap.
+* **Rooftop Shape Drawing:** Draw the rooftop polygon directly on the map, with automatic square-metre area calculation and server-side validation.
 * **Live Rainfall Data:** Automated retrieval of historical annual rainfall data via the Open-Meteo API based on exact geographic coordinates.
 * **Spatial Groundwater Data:** Spatial querying of the nearest CGWB monitoring well from a PostGIS database containing over 2,700 nationwide monitoring stations.
 * **Engineering Recommendations:** Automated sizing and dimension calculations for recharge pits, trenches, or shafts adhering strictly to CGWB engineering norms.
@@ -127,13 +128,15 @@ Generates a full technical and financial feasibility report for a specified loca
   "roof_area_m2": 100,
   "roof_type": "rcc_paved",
   "num_dwellers": 4,
-  "water_source": "municipal"
+  "water_source": "municipal",
+  "roof_area_source": "manual"
 }
 
 ```
 
 * **Supported Roof Types:** `rcc_paved`, `tiled`, `metal_sheet`, `grass`, `gravel`
 * **Supported Water Sources:** `municipal`, `tanker`
+* **Rooftop Drawing Payload:** Set `roof_area_source` to `draw` and provide a closed GeoJSON `Polygon` in `roof_polygon`. The compute service recalculates the area from the polygon.
 
 **Response Payload:**
 

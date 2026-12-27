@@ -264,6 +264,61 @@
       border: 1px solid var(--border);
       margin-top: 0.5rem;
     }
+    .roof-mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
+      margin-bottom: 0.65rem;
+      padding: 0.25rem;
+      background: #edf2f7;
+      border-radius: var(--radius);
+    }
+    .roof-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 4px;
+      padding: 0.45rem 0.35rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .roof-mode-btn.active {
+      background: white;
+      color: var(--navy);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+    .drawing-toolbar {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.35rem;
+      margin-top: 0.5rem;
+    }
+    .drawing-toolbar.visible { display: grid; }
+    .draw-btn {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--navy);
+      border-radius: var(--radius);
+      padding: 0.45rem 0.35rem;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .draw-btn.primary {
+      background: var(--navy);
+      color: white;
+      border-color: var(--navy);
+    }
+    .draw-status {
+      grid-column: 1 / -1;
+      min-height: 1.2rem;
+      color: var(--muted);
+      font-size: 0.68rem;
+      text-align: center;
+    }
     .coord-display {
       margin-top: 0.4rem;
       font-size: 0.7rem;
@@ -714,6 +769,12 @@
                 <label id="lbl-roof">Roof Area (m²)</label>
                 <input type="number" id="input-roof" required min="5" placeholder="120"/>
               </div>
+              <div class="field" style="grid-column:1/-1">
+                <div class="roof-mode-toggle" aria-label="Roof area input mode">
+                  <button type="button" class="roof-mode-btn active" id="roof-mode-manual" onclick="setRoofMode('manual')">Enter Area</button>
+                  <button type="button" class="roof-mode-btn" id="roof-mode-draw" onclick="setRoofMode('draw')">Draw Rooftop</button>
+                </div>
+              </div>
               <div class="field">
                 <label id="lbl-space">Open Space (m²)</label>
                 <input type="number" id="input-space" required min="0" placeholder="35"/>
@@ -749,6 +810,13 @@
             </div>
             <div id="map"></div>
             <div class="coord-display" id="lbl-coords">Click the map to pin your location</div>
+            <div class="drawing-toolbar" id="drawing-toolbar">
+              <button type="button" class="draw-btn primary" id="btn-start-drawing" onclick="startDrawing()">Start Drawing</button>
+              <button type="button" class="draw-btn" id="btn-finish-drawing" onclick="finishDrawing()">Finish Shape</button>
+              <button type="button" class="draw-btn" id="btn-undo-drawing" onclick="undoDrawingPoint()">Undo Point</button>
+              <button type="button" class="draw-btn" id="btn-clear-drawing" onclick="clearDrawing()">Clear</button>
+              <div class="draw-status" id="drawing-status">Choose Draw Rooftop, then start drawing.</div>
+            </div>
           </div>
 
           <button type="submit" class="btn-submit" id="btn-submit">
@@ -892,6 +960,12 @@
 var currentLang = 'en';
 var selectedLat = null;
 var selectedLon = null;
+var roofMode = 'manual';
+var drawingActive = false;
+var drawingPoints = [];
+var drawingLine = null;
+var drawingPolygon = null;
+var roofPolygonGeoJSON = null;
 
 // ── map ──────────────────────────────────────────────────────
 var leafletMap = L.map('map').setView([20.5937, 78.9629], 4);
@@ -915,8 +989,136 @@ if (navigator.geolocation) {
   });
 }
 leafletMap.on('click', function(e) {
-  placeMarker(e.latlng.lat, e.latlng.lng);
+  if (drawingActive) {
+    addDrawingPoint(e.latlng);
+  } else {
+    placeMarker(e.latlng.lat, e.latlng.lng);
+  }
 });
+leafletMap.on('dblclick', function(e) {
+  if (drawingActive) {
+    e.originalEvent.preventDefault();
+    finishDrawing();
+  }
+});
+
+function setRoofMode(mode) {
+  roofMode = mode;
+  document.getElementById('roof-mode-manual').classList.toggle('active', mode === 'manual');
+  document.getElementById('roof-mode-draw').classList.toggle('active', mode === 'draw');
+  document.getElementById('drawing-toolbar').classList.toggle('visible', mode === 'draw');
+  var roofInput = document.getElementById('input-roof');
+  roofInput.readOnly = mode === 'draw';
+  if (mode === 'draw') {
+    document.getElementById('drawing-status').textContent =
+      drawingPoints.length ? drawingPoints.length + ' points selected' : 'Choose a roof corner, then continue around the rooftop.';
+  } else {
+    drawingActive = false;
+    leafletMap.doubleClickZoom.enable();
+  }
+}
+
+function addDrawingPoint(latlng) {
+  drawingPoints.push(latlng);
+  if (drawingLine) drawingLine.remove();
+  drawingLine = L.polyline(drawingPoints, {
+    color: '#f5a623',
+    weight: 3,
+    dashArray: '7 5'
+  }).addTo(leafletMap);
+  document.getElementById('drawing-status').textContent =
+    drawingPoints.length + ' points selected — add at least 3 corners';
+}
+
+function startDrawing() {
+  clearDrawing(false);
+  drawingActive = true;
+  leafletMap.doubleClickZoom.disable();
+  document.getElementById('drawing-status').textContent =
+    'Drawing: click each rooftop corner.';
+}
+
+function undoDrawingPoint() {
+  if (!drawingPoints.length) return;
+  drawingPoints.pop();
+  if (drawingLine) drawingLine.remove();
+  if (drawingPoints.length) {
+    drawingLine = L.polyline(drawingPoints, {
+      color: '#f5a623',
+      weight: 3,
+      dashArray: '7 5'
+    }).addTo(leafletMap);
+  }
+  document.getElementById('drawing-status').textContent =
+    drawingPoints.length + ' points selected';
+}
+
+function clearDrawing(resetStatus) {
+  drawingActive = false;
+  drawingPoints = [];
+  roofPolygonGeoJSON = null;
+  if (drawingLine) drawingLine.remove();
+  if (drawingPolygon) drawingPolygon.remove();
+  drawingLine = null;
+  drawingPolygon = null;
+  document.getElementById('input-roof').value = '';
+  leafletMap.doubleClickZoom.enable();
+  if (resetStatus !== false) {
+    document.getElementById('drawing-status').textContent =
+      'Shape cleared. Start drawing again.';
+  }
+}
+
+function polygonAreaSquareMetres(points) {
+  if (points.length < 3) return 0;
+  var radius = 6371008.8;
+  var ring = points.map(function(point) {
+    var longitude = point.lng * Math.PI / 180;
+    var latitude = point.lat * Math.PI / 180;
+    return {
+      x: longitude,
+      y: Math.log(Math.tan(Math.PI / 4 + latitude / 2))
+    };
+  });
+  var area = 0;
+  for (var i = 0; i < ring.length; i++) {
+    var next = ring[(i + 1) % ring.length];
+    area += ring[i].x * next.y - next.x * ring[i].y;
+  }
+  var mercatorLatitudeScale = radius * radius;
+  return Math.abs(area / 2) * mercatorLatitudeScale;
+}
+
+function finishDrawing() {
+  if (!drawingActive || drawingPoints.length < 3) {
+    document.getElementById('drawing-status').textContent =
+      'Add at least 3 corners to create the rooftop.';
+    return;
+  }
+  if (drawingLine) drawingLine.remove();
+  if (drawingPolygon) drawingPolygon.remove();
+  drawingPolygon = L.polygon(drawingPoints, {
+    color: '#1a2b4a',
+    weight: 2,
+    fillColor: '#f5a623',
+    fillOpacity: 0.28
+  }).addTo(leafletMap);
+  drawingActive = false;
+  leafletMap.doubleClickZoom.enable();
+
+  var coordinates = drawingPoints.map(function(point) {
+    return [point.lng, point.lat];
+  });
+  coordinates.push(coordinates[0]);
+  roofPolygonGeoJSON = {
+    type: 'Polygon',
+    coordinates: [coordinates]
+  };
+  var area = polygonAreaSquareMetres(drawingPoints);
+  document.getElementById('input-roof').value = area.toFixed(1);
+  document.getElementById('drawing-status').textContent =
+    'Rooftop area: ' + area.toFixed(1) + ' m²';
+}
 
 // ── location search ──────────────────────────────────────────
 var searchTimer = null;
@@ -967,6 +1169,7 @@ var dict = {
     secPersonal:'Personal Details', name:'Full Name', dwellers:'No. of Dwellers',
     secProperty:'Property Details', roof:'Roof Area (m²)', space:'Open Space (m²)',
     roofType:'Roof Type', waterSource:'Water Source',
+    roofManual:'Enter Area', roofDraw:'Draw Rooftop',
     secLocation:'Location', search:'Search City or Address',
     submitBtn:'Generate Assessment',
     loading:'Fetching rainfall data...',
@@ -989,6 +1192,7 @@ var dict = {
     secPersonal:'\u0935\u094d\u092f\u0915\u094d\u0924\u093f\u0917\u0924 \u0935\u093f\u0935\u0930\u0923', name:'\u092a\u0942\u0930\u093e \u0928\u093e\u092e', dwellers:'\u0930\u0939\u0928\u0947 \u0935\u093e\u0932\u094b\u0902 \u0915\u0940 \u0938\u0902\u0916\u094d\u092f\u093e',
     secProperty:'\u0938\u0902\u092a\u0924\u094d\u0924\u093f \u0935\u093f\u0935\u0930\u0923', roof:'\u091b\u0924 \u0915\u094d\u0937\u0947\u0924\u094d\u0930\u092b\u0932 (m²)', space:'\u0916\u0941\u0932\u0940 \u091c\u0917\u0939 (m²)',
     roofType:'\u091b\u0924 \u092a\u094d\u0930\u0915\u093e\u0930', waterSource:'\u091c\u0932 \u0938\u094d\u0930\u094b\u0924',
+    roofManual:'\u0915\u094d\u0937\u0947\u0924\u094d\u0930\u092b\u0932 \u092d\u0930\u0947\u0902', roofDraw:'\u091b\u0924 \u0906\u0915\u093e\u0930 \u092c\u0928\u093e\u090f\u0902',
     secLocation:'\u0938\u094d\u0925\u093e\u0928', search:'\u0936\u0939\u0930 \u0916\u094b\u091c\u0947\u0902',
     submitBtn:'\u0906\u0915\u0932\u0928 \u0924\u0948\u092f\u093e\u0930 \u0915\u0930\u0947\u0902',
     loading:'\u0921\u0947\u091f\u093e \u0932\u094b\u0921 \u0939\u094b \u0930\u0939\u093e \u0939\u0948...',
@@ -1011,6 +1215,7 @@ var dict = {
     secPersonal:'\u0935\u0948\u092f\u0915\u094d\u0924\u093f\u0915 \u0924\u092a\u0936\u0940\u0932', name:'\u092a\u0942\u0930\u094d\u0923 \u0928\u093e\u0935', dwellers:'\u0930\u0939\u093f\u0935\u093e\u0938\u094d\u092f\u093e\u0902\u091a\u0940 \u0938\u0902\u0916\u094d\u092f\u093e',
     secProperty:'\u092e\u093e\u0932\u092e\u0924\u094d\u0924\u0947\u091a\u0940 \u0924\u092a\u0936\u0940\u0932', roof:'\u091b\u0924\u093e\u091a\u0947 \u0915\u094d\u0937\u0947\u0924\u094d\u0930\u092b\u0933 (m²)', space:'\u0909\u092a\u0932\u092c\u094d\u0927 \u0930\u093f\u0915\u093e\u092e\u0940 \u091c\u093e\u0917\u093e (m²)',
     roofType:'\u091b\u0924\u093e\u091a\u093e \u092a\u094d\u0930\u0915\u093e\u0930', waterSource:'\u092a\u093e\u0923\u094d\u092f\u093e\u091a\u093e \u0938\u094d\u0930\u094b\u0924',
+    roofManual:'\u0915\u094d\u0937\u0947\u0924\u094d\u0930\u092b\u0933 \u092d\u0930\u093e', roofDraw:'\u091b\u0924 \u0906\u0915\u093e\u0930 \u0915\u093e\u0922\u093e',
     secLocation:'\u0938\u094d\u0925\u093e\u0928', search:'\u0936\u0939\u0930 \u0936\u094b\u0927\u093e',
     submitBtn:'\u092e\u0942\u0932\u094d\u092f\u092e\u093e\u092a\u0928 \u0924\u092f\u093e\u0930 \u0915\u0930\u093e',
     loading:'\u0921\u0947\u091f\u093e \u0932\u094b\u0921 \u0939\u094b\u0924 \u0906\u0939\u0947...',
@@ -1045,6 +1250,8 @@ function switchLanguage(lang) {
   set('lbl-sec-property',t.secProperty);
   set('lbl-roof',        t.roof);
   set('lbl-space',       t.space);
+  set('roof-mode-manual',t.roofManual);
+  set('roof-mode-draw',  t.roofDraw);
   set('lbl-roof-type',   t.roofType);
   set('lbl-water-source',t.waterSource);
   set('lbl-sec-location',t.secLocation);
@@ -1117,6 +1324,12 @@ async function processComputation(e) {
   var roofType    = document.getElementById('input-roof-type').value;
   var waterSource = document.getElementById('input-water-source').value;
 
+  if (roofMode === 'draw' && !roofPolygonGeoJSON) {
+    document.getElementById('drawing-status').textContent =
+      'Finish drawing a rooftop shape before generating the assessment.';
+    return;
+  }
+
   // show loading
   document.getElementById('panel-empty').classList.add('hidden');
   document.getElementById('panel-results').classList.remove('visible');
@@ -1139,7 +1352,9 @@ async function processComputation(e) {
         roof_area_m2: roofArea,
         roof_type:    roofType,
         num_dwellers: dwellers,
-        water_source: waterSource
+        water_source: waterSource,
+        roof_polygon: roofPolygonGeoJSON,
+        roof_area_source: roofMode
       })
     });
     if (!res.ok) throw new Error('Server error ' + res.status);

@@ -16,10 +16,31 @@ app.get('/health', (req, res) => {
 
 app.post('/api/estimate', async (req, res) => {
   try {
-    const { latitude, longitude, roof_area_m2, roof_type, num_dwellers, water_source } = req.body
+    const {
+      latitude,
+      longitude,
+      roof_area_m2,
+      roof_type,
+      num_dwellers,
+      water_source,
+      roof_polygon,
+      roof_area_source
+    } = req.body
 
     if (latitude === undefined || longitude === undefined) {
       return res.status(400).json({ error: 'latitude and longitude are required' })
+    }
+
+    if (roof_area_source === 'draw') {
+      if (
+        !roof_polygon ||
+        roof_polygon.type !== 'Polygon' ||
+        !Array.isArray(roof_polygon.coordinates) ||
+        !Array.isArray(roof_polygon.coordinates[0]) ||
+        roof_polygon.coordinates[0].length < 4
+      ) {
+        return res.status(400).json({ error: 'A valid rooftop polygon is required for draw mode' })
+      }
     }
 
     const [rainfall, groundwater] = await Promise.all([
@@ -32,7 +53,9 @@ app.post('/api/estimate', async (req, res) => {
       annual_rainfall_mm: rainfall.annual_rainfall_mm,
       roof_type,
       num_dwellers,
-      water_source
+      water_source,
+      roof_polygon,
+      roof_area_source
     })
 
     res.json({

@@ -25,7 +25,9 @@ def compute():
             annual_rainfall_mm = float(data["annual_rainfall_mm"]),
             roof_type          = data["roof_type"],
             num_dwellers       = int(data["num_dwellers"]),
-            water_source       = data.get("water_source", "municipal")
+            water_source       = data.get("water_source", "municipal"),
+            roof_polygon       = data.get("roof_polygon"),
+            roof_area_source   = data.get("roof_area_source", "manual")
         )
         return jsonify(result)
 

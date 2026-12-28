@@ -23,6 +23,7 @@ WAVES bridges this critical gap. By inputting the roof area, geographic location
 * **Water Impact Lens:** Animated report metrics that translate annual runoff into litres captured, 200-litre drums, household-days covered, and annual demand coverage.
 * **Scenario Memory:** Save up to five assessments locally and compare runoff and coverage changes between the latest two scenarios.
 * **Privacy-safe Sharing:** Copy a concise assessment summary while omitting names and location coordinates.
+* **Rainfall Resilience & Next Action:** Compare dry, normal, and wet-year runoff sensitivity and receive a personalized implementation checklist.
 * **Multilingual Interface:** Native accessibility with full support for both English and Hindi.
 * **Formal Reporting:** Automated generation and browser download of official feasibility PDF documents.
 

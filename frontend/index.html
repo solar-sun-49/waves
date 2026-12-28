@@ -158,6 +158,9 @@
       .impact-lens-header { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
       .impact-lens-kicker { text-align: left; }
       .impact-grid { grid-template-columns: 1fr; }
+      .smart-insights-header { flex-direction: column; gap: 0.25rem; }
+      .smart-insights-kicker { text-align: left; }
+      .resilience-grid { grid-template-columns: 1fr; }
     }
 
     /* ── FORM PANEL ── */
@@ -693,6 +696,103 @@
       padding: 0.75rem;
       text-align: center;
     }
+
+    /* resilience and action plan */
+    .smart-insights {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.75rem;
+      background: white;
+    }
+    .smart-insights-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.85rem;
+    }
+    .smart-insights-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--navy);
+    }
+    .smart-insights-kicker {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-align: right;
+    }
+    .resilience-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
+      margin-bottom: 1rem;
+    }
+    .resilience-year {
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.65rem;
+      text-align: center;
+      background: #f8fafc;
+    }
+    .resilience-year.dry { background: #fff7ed; border-color: #fed7aa; }
+    .resilience-year.wet { background: #f0fdf4; border-color: #bbf7d0; }
+    .resilience-label {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .resilience-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-top: 0.2rem;
+    }
+    .resilience-coverage {
+      font-size: 0.62rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+    .action-plan {
+      border-top: 1px solid var(--border);
+      padding-top: 0.85rem;
+    }
+    .action-plan-title {
+      font-size: 0.62rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--saffron);
+      margin-bottom: 0.35rem;
+    }
+    .action-plan-primary {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.55rem;
+    }
+    .action-checklist {
+      list-style: none;
+      display: grid;
+      gap: 0.35rem;
+    }
+    .action-checklist li {
+      font-size: 0.68rem;
+      color: var(--muted);
+      padding-left: 1.15rem;
+      position: relative;
+    }
+    .action-checklist li::before {
+      content: '✓';
+      position: absolute;
+      left: 0;
+      color: var(--green);
+      font-weight: 700;
+    }
     .impact-stat-value {
       font-family: 'DM Mono', monospace;
       font-size: 1.15rem;
@@ -1092,6 +1192,36 @@
             <div class="impact-caption" id="impact-caption">Annual household demand coverage</div>
           </div>
 
+          <!-- Resilience and personalized action plan -->
+          <div class="smart-insights" id="smart-insights">
+            <div class="smart-insights-header">
+              <div class="smart-insights-title" id="lbl-smart-title">Rainfall Resilience</div>
+              <div class="smart-insights-kicker" id="lbl-smart-kicker">Sensitivity to dry and wet years</div>
+            </div>
+            <div class="resilience-grid">
+              <div class="resilience-year dry">
+                <div class="resilience-label" id="lbl-dry-year">Dry year · 80%</div>
+                <div class="resilience-value" id="out-dry-runoff">—</div>
+                <div class="resilience-coverage" id="out-dry-coverage">—</div>
+              </div>
+              <div class="resilience-year">
+                <div class="resilience-label" id="lbl-normal-year">Normal · 100%</div>
+                <div class="resilience-value" id="out-normal-runoff">—</div>
+                <div class="resilience-coverage" id="out-normal-coverage">—</div>
+              </div>
+              <div class="resilience-year wet">
+                <div class="resilience-label" id="lbl-wet-year">Wet year · 120%</div>
+                <div class="resilience-value" id="out-wet-runoff">—</div>
+                <div class="resilience-coverage" id="out-wet-coverage">—</div>
+              </div>
+            </div>
+            <div class="action-plan">
+              <div class="action-plan-title" id="lbl-next-action">Next Best Action</div>
+              <div class="action-plan-primary" id="out-next-action">—</div>
+              <ul class="action-checklist" id="out-action-checklist"></ul>
+            </div>
+          </div>
+
           <!-- Groundwater & Rainfall -->
           <div class="data-section">
             <div class="data-section-title" id="lbl-sec-aquifer">Groundwater &amp; Rainfall Profile</div>
@@ -1428,6 +1558,9 @@ var dict = {
     impactTitle:'Water Impact Lens', impactKicker:'What one rainy year could mean for your home',
     impactLitres:'litres captured', impactDrums:'200 L drums', impactDays:'household days',
     impactCaption:'Annual household demand coverage',
+    smartTitle:'Rainfall Resilience', smartKicker:'Sensitivity to dry and wet years',
+    dryYear:'Dry year · 80%', normalYear:'Normal · 100%', wetYear:'Wet year · 120%',
+    nextAction:'Next Best Action',
     scenarioTitle:'Scenario Memory', saveScenario:'Save current', clearScenarios:'Clear',
     scenarioHint:'Save assessments to compare changes over time.',
     shareBtn:'Copy Share Summary',
@@ -1535,6 +1668,12 @@ function switchLanguage(lang) {
   set('lbl-impact-drums', t.impactDrums);
   set('lbl-impact-days', t.impactDays);
   set('impact-caption', t.impactCaption);
+  set('lbl-smart-title', t.smartTitle || 'Rainfall Resilience');
+  set('lbl-smart-kicker', t.smartKicker || 'Sensitivity to dry and wet years');
+  set('lbl-dry-year', t.dryYear || 'Dry year · 80%');
+  set('lbl-normal-year', t.normalYear || 'Normal · 100%');
+  set('lbl-wet-year', t.wetYear || 'Wet year · 120%');
+  set('lbl-next-action', t.nextAction || 'Next Best Action');
   set('lbl-scenario-title', t.scenarioTitle);
   set('btn-save-scenario', t.saveScenario);
   set('btn-clear-scenarios', t.clearScenarios);
@@ -1548,6 +1687,8 @@ function switchLanguage(lang) {
   set('lbl-out-c3',      t.outC3);
   set('lbl-download-btn',t.downloadBtn);
   set('lbl-share-btn', t.shareBtn);
+  if (currentReport && currentReportMeta)
+    updateSmartInsights(currentReport, currentReportMeta.availSpace);
 }
 
 // ── helpers ──────────────────────────────────────────────────
@@ -1584,6 +1725,67 @@ function updateImpactLens(d) {
     Math.min(coverage, 100) + '%';
   document.getElementById('impact-caption').textContent =
     coverage.toFixed(1) + '% of your household\'s annual water demand';
+}
+
+function updateSmartInsights(d, availSpace) {
+  var runoff = Number(d.runoff.runoff_litres) || 0;
+  var annualDemand = Number(d.feasibility.annual_demand_litres) || 0;
+  var scenarios = [
+    { factor: 0.8, runoffId: 'out-dry-runoff', coverageId: 'out-dry-coverage' },
+    { factor: 1, runoffId: 'out-normal-runoff', coverageId: 'out-normal-coverage' },
+    { factor: 1.2, runoffId: 'out-wet-runoff', coverageId: 'out-wet-coverage' }
+  ];
+  scenarios.forEach(function(scenario) {
+    var scenarioRunoff = runoff * scenario.factor;
+    var scenarioCoverage = annualDemand
+      ? (scenarioRunoff / annualDemand) * 100
+      : 0;
+    document.getElementById(scenario.runoffId).textContent =
+      Math.round(scenarioRunoff).toLocaleString('en-IN') + ' L';
+    document.getElementById(scenario.coverageId).textContent =
+      scenarioCoverage.toFixed(1) + '% coverage';
+  });
+
+  var verdict = d.feasibility.verdict;
+  var structure = fmtStructure(d.structure.structure_type);
+  var primary;
+  var steps;
+  if (verdict === 'fully_feasible') {
+    primary = 'Store the surplus and keep the system ready for the next monsoon.';
+    steps = [
+      'Use the recommended ' + structure + ' for safe recharge.',
+      'Clean roof surfaces and gutters before each rainy season.',
+      'Schedule one annual filter and outlet inspection.'
+    ];
+  } else if (verdict === 'partially_feasible') {
+    primary = 'Add storage or recharge capacity to close the remaining demand gap.';
+    steps = [
+      'Install the recommended ' + structure + ' at the lowest practical point.',
+      'Add first-flush diversion to protect the recharge path.',
+      'Monitor coverage after the next monsoon.'
+    ];
+  } else {
+    primary = 'Prioritize the recommended ' + structure + ' to capture more rainwater.';
+    steps = [
+      'Confirm the structure dimensions with a local rainwater specialist.',
+      'Keep the recharge route clear of roof debris.',
+      'Reassess after a full monsoon cycle.'
+    ];
+  }
+  if (d.structure.structure_type === 'recharge_trench' &&
+      Number(availSpace) > 0 &&
+      Number(availSpace) < Number(d.structure.dimensions.length_m)) {
+    primary = 'Available open space is limited; consider a recharge shaft instead.';
+    steps.unshift('Use the available ' + availSpace + ' m² as a design constraint.');
+  }
+  document.getElementById('out-next-action').textContent = primary;
+  var checklist = document.getElementById('out-action-checklist');
+  checklist.innerHTML = '';
+  steps.forEach(function(step) {
+    var item = document.createElement('li');
+    item.textContent = step;
+    checklist.appendChild(item);
+  });
 }
 
 function getScenarioMemory() {
@@ -1828,7 +2030,8 @@ async function processComputation(e) {
     currentReportMeta = {
       name: name,
       roofArea: roofArea,
-      dwellers: dwellers
+      dwellers: dwellers,
+      availSpace: availSpace
     };
 
     // report ref & meta
@@ -1845,6 +2048,7 @@ async function processComputation(e) {
     // runoff
     document.getElementById('out-runoff').textContent = d.runoff.runoff_cubic_metres + ' m\u00b3';
     updateImpactLens(d);
+    updateSmartInsights(d, availSpace);
 
     // groundwater & rainfall
     document.getElementById('out-aquifer').textContent     = gw.aquifer_type    || '\u2014';

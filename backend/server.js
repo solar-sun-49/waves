@@ -31,6 +31,31 @@ app.post('/api/estimate', async (req, res) => {
       return res.status(400).json({ error: 'latitude and longitude are required' })
     }
 
+    const latitudeNumber = Number(latitude)
+    const longitudeNumber = Number(longitude)
+    if (
+      !Number.isFinite(latitudeNumber) ||
+      !Number.isFinite(longitudeNumber) ||
+      latitudeNumber < -90 ||
+      latitudeNumber > 90 ||
+      longitudeNumber < -180 ||
+      longitudeNumber > 180
+    ) {
+      return res.status(400).json({ error: 'latitude and longitude must be valid coordinates' })
+    }
+
+    const dwellersNumber = Number(num_dwellers)
+    if (!Number.isInteger(dwellersNumber) || dwellersNumber < 1) {
+      return res.status(400).json({ error: 'num_dwellers must be a positive integer' })
+    }
+
+    if (roof_area_source !== 'draw') {
+      const roofAreaNumber = Number(roof_area_m2)
+      if (!Number.isFinite(roofAreaNumber) || roofAreaNumber < 5) {
+        return res.status(400).json({ error: 'roof_area_m2 must be at least 5' })
+      }
+    }
+
     if (roof_area_source === 'draw') {
       if (
         !roof_polygon ||

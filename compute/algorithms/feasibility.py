@@ -13,7 +13,7 @@ def check_feasibility(runoff_litres : float, num_dwellers:int) -> dict:
 
     elif coverage_percentage >= 75:
         verdict = "partially_feasible"
-        messsage = "Rainwater harvest can partially meet household demand"
+        message = "Rainwater harvest can partially meet household demand"
 
     else:
         verdict = "low_feasibility"

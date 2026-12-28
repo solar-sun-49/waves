@@ -154,6 +154,9 @@
       .runoff-row { align-items: flex-start; }
       .runoff-formula { display: none; }
       .report-header { padding: 1rem; }
+      .impact-lens-header { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
+      .impact-lens-kicker { text-align: left; }
+      .impact-grid { grid-template-columns: 1fr; }
     }
 
     /* ── FORM PANEL ── */
@@ -650,6 +653,78 @@
       text-align: right;
     }
 
+    /* water impact lens */
+    .impact-lens {
+      background: linear-gradient(135deg, #f8fafc 0%, #fff7e6 100%);
+      border: 1px solid #f3d59a;
+      border-radius: var(--radius);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+    .impact-lens-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.85rem;
+    }
+    .impact-lens-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--navy);
+    }
+    .impact-lens-kicker {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-align: right;
+    }
+    .impact-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+    .impact-stat {
+      background: rgba(255,255,255,0.78);
+      border: 1px solid rgba(209,218,232,0.8);
+      border-radius: 7px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+    .impact-stat-value {
+      font-family: 'DM Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--navy);
+      line-height: 1.2;
+    }
+    .impact-stat-label {
+      font-size: 0.62rem;
+      color: var(--muted);
+      margin-top: 0.2rem;
+    }
+    .impact-meter {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.85rem;
+    }
+    .impact-meter-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--saffron), var(--green));
+      border-radius: inherit;
+      transition: width 0.8s cubic-bezier(.22,.61,.36,1);
+    }
+    .impact-caption {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-top: 0.45rem;
+      text-align: center;
+    }
+
     /* space warning */
     .space-warning {
       background: #fffbeb;
@@ -903,6 +978,30 @@
               <div class="runoff-unit">cubic metres per year</div>
             </div>
             <div class="runoff-formula">Q = C × A × R<br/>CGWB Standard</div>
+          </div>
+
+          <!-- Water impact lens -->
+          <div class="impact-lens" id="impact-lens" aria-live="polite">
+            <div class="impact-lens-header">
+              <div class="impact-lens-title" id="lbl-impact-title">Water Impact Lens</div>
+              <div class="impact-lens-kicker" id="lbl-impact-kicker">What one rainy year could mean for your home</div>
+            </div>
+            <div class="impact-grid">
+              <div class="impact-stat">
+                <div class="impact-stat-value" id="out-impact-litres">—</div>
+                <div class="impact-stat-label" id="lbl-impact-litres">litres captured</div>
+              </div>
+              <div class="impact-stat">
+                <div class="impact-stat-value" id="out-impact-drums">—</div>
+                <div class="impact-stat-label" id="lbl-impact-drums">200 L drums</div>
+              </div>
+              <div class="impact-stat">
+                <div class="impact-stat-value" id="out-impact-days">—</div>
+                <div class="impact-stat-label" id="lbl-impact-days">household days</div>
+              </div>
+            </div>
+            <div class="impact-meter"><div class="impact-meter-fill" id="impact-meter-fill"></div></div>
+            <div class="impact-caption" id="impact-caption">Annual household demand coverage</div>
           </div>
 
           <!-- Groundwater & Rainfall -->
@@ -1217,6 +1316,9 @@ var dict = {
     secAquifer:'Groundwater & Rainfall Profile',
     outAq:'Principal Aquifer', outGw:'Depth to Water Table', outRf:'Annual Rainfall',
     outRoTitle:'Annual Runoff Potential',
+    impactTitle:'Water Impact Lens', impactKicker:'What one rainy year could mean for your home',
+    impactLitres:'litres captured', impactDrums:'200 L drums', impactDays:'household days',
+    impactCaption:'Annual household demand coverage',
     secStructure:'Recommended Recharge Structure',
     outSt:'Structure Type', outDim:'Dimensions',
     secCost:'Cost-Benefit Analysis',
@@ -1240,6 +1342,9 @@ var dict = {
     secAquifer:'\u092d\u0942\u091c\u0932 \u0914\u0930 \u0935\u0930\u094d\u0937\u093e \u092a\u094d\u0930\u094b\u092b\u093e\u0907\u0932',
     outAq:'\u092e\u0941\u0916\u094d\u092f \u091c\u0932\u092d\u0943\u0924', outGw:'\u091c\u0932\u0938\u094d\u0924\u0930 \u0917\u0939\u0930\u093e\u0908', outRf:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u0935\u0930\u094d\u0937\u093e',
     outRoTitle:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u0905\u092a\u0935\u093e\u0939 \u0915\u094d\u0937\u092e\u0924\u093e',
+    impactTitle:'\u091c\u0932 \u092a\u094d\u0930\u092d\u093e\u0935 \u0932\u0947\u0902\u0938', impactKicker:'\u090f\u0915 \u0935\u0930\u0930\u094d\u0937\u093e \u0927\u0947\u0930 \u0938\u093e \u0906\u092a\u0915\u0947 \u0918\u0930 \u0915\u0947 \u0932\u093f\u090f',
+    impactLitres:'\u0932\u0940\u091f\u0930 \u0907\u0915\u091f\u094d\u0920\u093e', impactDrums:'200 \u0932\u0940\u091f\u0930 \u0921\u094d\u0930\u092d', impactDays:'\u0918\u0930 \u0915\u0947 \u0926\u093f\u0928',
+    impactCaption:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u0918\u0930\u0947\u0932\u0942 \u091c\u0932 \u092e\u093e\u0902\u0917',
     secStructure:'\u0905\u0928\u0941\u0936\u0902\u0938\u093f\u0924 \u092a\u0941\u0928\u0930\u094d\u092d\u0930\u0923 \u0938\u0902\u0930\u091a\u0928\u093e',
     outSt:'\u0938\u0902\u0930\u091a\u0928\u093e \u092a\u094d\u0930\u0915\u093e\u0930', outDim:'\u0906\u092e\u093e\u092f',
     secCost:'\u0932\u093e\u0917\u0924-\u0932\u093e\u092d \u0935\u093f\u0936\u094d\u0932\u0947\u0937\u0923',
@@ -1263,6 +1368,9 @@ var dict = {
     secAquifer:'\u092d\u0942\u091c\u0932 \u0906\u0923\u093f \u092a\u0930\u094d\u091c\u0928\u094d\u092f \u092a\u094d\u0930\u094b\u092b\u093e\u0907\u0932',
     outAq:'\u092e\u0941\u0916\u094d\u092f \u091c\u0932\u092d\u0943\u0924', outGw:'\u091c\u0932\u092a\u093e\u0924\u0933\u0940 \u0916\u094b\u0932\u0940', outRf:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u092a\u0930\u094d\u091c\u0928\u094d\u092f',
     outRoTitle:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u0905\u092a\u0927\u093e\u0935 \u0915\u094d\u0937\u092e\u0924\u093e',
+    impactTitle:'\u091c\u0932 \u092a\u094d\u0930\u092d\u093e\u0935 \u0932\u0947\u0928\u094d\u0938', impactKicker:'\u090f\u0915 \u092a\u0930\u094d\u091c\u0928\u094d\u092f \u0935\u0930\u094d\u0937\u093e \u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 \u0918\u0930\u093e\u0932\u094d\u092f\u093e\u091a\u093e',
+    impactLitres:'\u0932\u093f\u091f\u0930 \u0938\u0902\u0917\u094d\u0930\u0939\u093f\u0924', impactDrums:'200 \u0932\u093f\u091f\u0930 \u0921\u094d\u0930\u092d', impactDays:'\u0918\u0930\u0917\u0941\u0924\u094d\u093f \u0926\u093f\u0935\u0938',
+    impactCaption:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u0918\u0930\u0917\u0941\u0924\u094d\u093f \u092a\u093e\u0923\u094d\u092f \u091a\u093e \u0915\u0935\u0930',
     secStructure:'\u0936\u093f\u092b\u093e\u0930\u0938 \u0915\u0947\u0932\u0947\u0932\u0940 \u092a\u0941\u0928\u0930\u094d\u092d\u0930\u0923 \u0930\u091a\u0928\u093e',
     outSt:'\u0930\u091a\u0928\u0947\u091a\u093e \u092a\u094d\u0930\u0915\u093e\u0930', outDim:'\u0906\u092e\u093e\u092a',
     secCost:'\u0916\u0930\u094d\u091a-\u092b\u093e\u092f\u0926\u093e \u0935\u093f\u0936\u094d\u0932\u0947\u0937\u0923',
@@ -1303,6 +1411,12 @@ function switchLanguage(lang) {
   set('lbl-out-gw',      t.outGw);
   set('lbl-out-rf',      t.outRf);
   set('lbl-out-ro-title',t.outRoTitle);
+  set('lbl-impact-title', t.impactTitle);
+  set('lbl-impact-kicker', t.impactKicker);
+  set('lbl-impact-litres', t.impactLitres);
+  set('lbl-impact-drums', t.impactDrums);
+  set('lbl-impact-days', t.impactDays);
+  set('impact-caption', t.impactCaption);
   set('lbl-sec-structure',t.secStructure);
   set('lbl-out-st',      t.outSt);
   set('lbl-out-dim',     t.outDim);
@@ -1322,6 +1436,32 @@ function fmtDims(d) {
   return d.length_m + 'm × ' + d.width_m + 'm × ' + d.depth_m + 'm';
 }
 function inr(n) { return '\u20b9' + Number(n).toLocaleString('en-IN'); }
+
+function animateImpactValue(id, target, suffix) {
+  var el = document.getElementById(id);
+  var start = performance.now();
+  var duration = 650;
+  function tick(now) {
+    var progress = Math.min((now - start) / duration, 1);
+    var eased = 1 - Math.pow(1 - progress, 3);
+    el.textContent = Math.round(target * eased).toLocaleString('en-IN') + (suffix || '');
+    if (progress < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+function updateImpactLens(d) {
+  var litres = Number(d.runoff.runoff_litres) || 0;
+  var dailyDemand = Number(d.feasibility.annual_demand_litres) / 365;
+  var coverage = Math.max(0, Number(d.feasibility.coverage_percent) || 0);
+  animateImpactValue('out-impact-litres', litres);
+  animateImpactValue('out-impact-drums', Math.round(litres / 200));
+  animateImpactValue('out-impact-days', Math.floor(litres / dailyDemand));
+  document.getElementById('impact-meter-fill').style.width =
+    Math.min(coverage, 100) + '%';
+  document.getElementById('impact-caption').textContent =
+    coverage.toFixed(1) + '% of your household\'s annual water demand';
+}
 
 function setVerdict(verdict) {
   var el = document.getElementById('verdict-stamp');
@@ -1361,6 +1501,20 @@ async function processComputation(e) {
   var roofType    = document.getElementById('input-roof-type').value;
   var waterSource = document.getElementById('input-water-source').value;
 
+  if (selectedLat === null || selectedLon === null) {
+    document.getElementById('lbl-coords').textContent =
+      'Please pin or search for the property location';
+    leafletMap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  if (!Number.isFinite(roofArea) || roofArea < 5) {
+    document.getElementById('drawing-status').textContent =
+      'Roof area must be at least 5 m².';
+    document.getElementById('input-roof').focus();
+    return;
+  }
+
   if (roofMode === 'draw' && !roofPolygonGeoJSON) {
     document.getElementById('drawing-status').textContent =
       'Finish drawing a rooftop shape before generating the assessment.';
@@ -1380,7 +1534,10 @@ async function processComputation(e) {
   }, 700);
 
   try {
-    var res = await fetch('http://localhost:3000/api/estimate', {
+    var apiBase = window.location.hostname
+      ? window.location.protocol + '//' + window.location.hostname + ':3000'
+      : 'http://localhost:3000';
+    var res = await fetch(apiBase + '/api/estimate', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -1394,7 +1551,13 @@ async function processComputation(e) {
         roof_area_source: roofMode
       })
     });
-    if (!res.ok) throw new Error('Server error ' + res.status);
+    if (!res.ok) {
+      var errorData = null;
+      try { errorData = await res.json(); } catch (_) {}
+      throw new Error(errorData && errorData.error
+        ? errorData.error
+        : 'Server error ' + res.status);
+    }
     var d = await res.json();
     var gw = d.groundwater || {};
 
@@ -1411,6 +1574,7 @@ async function processComputation(e) {
 
     // runoff
     document.getElementById('out-runoff').textContent = d.runoff.runoff_cubic_metres + ' m\u00b3';
+    updateImpactLens(d);
 
     // groundwater & rainfall
     document.getElementById('out-aquifer').textContent     = gw.aquifer_type    || '\u2014';
@@ -1438,7 +1602,10 @@ async function processComputation(e) {
     document.getElementById('out-cost-base').textContent    = inr(d.cost.construction_cost);
     document.getElementById('out-cost-misc').textContent    = inr(d.cost.miscellaneous_20pct);
     document.getElementById('out-cost-savings').textContent = inr(d.cost.annual_savings_inr) + ' / yr';
-    document.getElementById('out-cost-payback').textContent = d.cost.payback_years + ' years';
+    document.getElementById('out-cost-payback').textContent =
+      d.cost.payback_years === null
+        ? 'Not applicable'
+        : d.cost.payback_years + ' years';
 
     // show results
     document.getElementById('panel-results').style.display = 'block';

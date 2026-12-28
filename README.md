@@ -20,6 +20,7 @@ WAVES bridges this critical gap. By inputting the roof area, geographic location
 * **Spatial Groundwater Data:** Spatial querying of the nearest CGWB monitoring well from a PostGIS database containing over 2,700 nationwide monitoring stations.
 * **Engineering Recommendations:** Automated sizing and dimension calculations for recharge pits, trenches, or shafts adhering strictly to CGWB engineering norms.
 * **Cost-Benefit Analysis:** Accurate financial modeling, including projected capital expenditure (CapEx), annual utility savings, and return on investment (ROI) payback periods.
+* **Water Impact Lens:** Animated report metrics that translate annual runoff into litres captured, 200-litre drums, household-days covered, and annual demand coverage.
 * **Multilingual Interface:** Native accessibility with full support for both English and Hindi.
 * **Formal Reporting:** Automated generation and browser download of official feasibility PDF documents.
 

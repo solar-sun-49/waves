@@ -794,6 +794,79 @@
     }
     .btn-download:hover { background: var(--navy); color: white; border-color: var(--navy); }
 
+    /* scenario memory */
+    .scenario-memory {
+      margin: 0 1.5rem 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      background: #f8fafc;
+    }
+    .scenario-memory-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+    .scenario-memory-title {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--navy);
+    }
+    .scenario-actions { display: flex; gap: 0.35rem; }
+    .scenario-btn {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--navy);
+      border-radius: 5px;
+      padding: 0.35rem 0.55rem;
+      font-size: 0.65rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .scenario-btn:hover { border-color: var(--navy); }
+    .scenario-btn.primary { background: var(--navy); color: white; border-color: var(--navy); }
+    .scenario-status {
+      font-size: 0.68rem;
+      color: var(--muted);
+      margin-bottom: 0.65rem;
+      min-height: 1rem;
+    }
+    .scenario-list { display: grid; gap: 0.45rem; }
+    .scenario-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem 0.75rem;
+      padding: 0.65rem 0.75rem;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    .scenario-item-name {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .scenario-item-meta,
+    .scenario-item-date {
+      font-size: 0.62rem;
+      color: var(--muted);
+    }
+    .scenario-item-date { text-align: right; }
+    .scenario-comparison {
+      background: var(--saffron-l);
+      border-left: 3px solid var(--saffron);
+      border-radius: 5px;
+      padding: 0.65rem 0.75rem;
+      font-size: 0.68rem;
+      color: #78350f;
+      margin-bottom: 0.65rem;
+    }
+
     /* ── FOOTER ── */
     .site-footer {
       background: var(--navy-dark);
@@ -807,7 +880,7 @@
 
     /* ── PRINT ── */
     @media print {
-      .form-panel, .site-header, .gov-strip, .btn-download, .site-footer { display: none !important; }
+      .form-panel, .site-header, .gov-strip, .btn-download, .scenario-actions, .site-footer { display: none !important; }
       .main-wrap { grid-template-columns: 1fr; padding: 0; }
       .report-card { box-shadow: none; border: none; }
       body { background: white; }
@@ -1076,6 +1149,19 @@
 
         </div><!-- /report-body -->
 
+        <div class="scenario-memory" id="scenario-memory">
+          <div class="scenario-memory-header">
+            <div class="scenario-memory-title" id="lbl-scenario-title">Scenario Memory</div>
+            <div class="scenario-actions">
+              <button class="scenario-btn primary" type="button" onclick="saveScenario()" id="btn-save-scenario">Save current</button>
+              <button class="scenario-btn" type="button" onclick="clearScenarioMemory()" id="btn-clear-scenarios">Clear</button>
+            </div>
+          </div>
+          <div class="scenario-status" id="scenario-status">Save assessments to compare changes over time.</div>
+          <div id="scenario-comparison"></div>
+          <div class="scenario-list" id="scenario-list"></div>
+        </div>
+
         <div style="padding:0 1.5rem 1.5rem">
           <button class="btn-download" onclick="downloadPDF()" id="btn-download">
             <span>↓</span>
@@ -1102,6 +1188,9 @@ var drawingPoints = [];
 var drawingLine = null;
 var drawingPolygon = null;
 var roofPolygonGeoJSON = null;
+var currentReport = null;
+var currentReportMeta = null;
+var scenarioMemoryKey = 'waves-scenario-memory-v1';
 
 // ── map ──────────────────────────────────────────────────────
 var leafletMap = L.map('map').setView([20.5937, 78.9629], 4);
@@ -1319,6 +1408,8 @@ var dict = {
     impactTitle:'Water Impact Lens', impactKicker:'What one rainy year could mean for your home',
     impactLitres:'litres captured', impactDrums:'200 L drums', impactDays:'household days',
     impactCaption:'Annual household demand coverage',
+    scenarioTitle:'Scenario Memory', saveScenario:'Save current', clearScenarios:'Clear',
+    scenarioHint:'Save assessments to compare changes over time.',
     secStructure:'Recommended Recharge Structure',
     outSt:'Structure Type', outDim:'Dimensions',
     secCost:'Cost-Benefit Analysis',
@@ -1345,6 +1436,8 @@ var dict = {
     impactTitle:'\u091c\u0932 \u092a\u094d\u0930\u092d\u093e\u0935 \u0932\u0947\u0902\u0938', impactKicker:'\u090f\u0915 \u0935\u0930\u0930\u094d\u0937\u093e \u0927\u0947\u0930 \u0938\u093e \u0906\u092a\u0915\u0947 \u0918\u0930 \u0915\u0947 \u0932\u093f\u090f',
     impactLitres:'\u0932\u0940\u091f\u0930 \u0907\u0915\u091f\u094d\u0920\u093e', impactDrums:'200 \u0932\u0940\u091f\u0930 \u0921\u094d\u0930\u092d', impactDays:'\u0918\u0930 \u0915\u0947 \u0926\u093f\u0928',
     impactCaption:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u0918\u0930\u0947\u0932\u0942 \u091c\u0932 \u092e\u093e\u0902\u0917',
+    scenarioTitle:'\u092a\u0930\u093f\u0926\u0943\u0936\u094d\u092f \u092f\u093e\u0926\u093e', saveScenario:'\u0935\u0930\u094d\u0924\u092e\u0930\u093e\u0928 \u0938\u0939\u0947\u091c\u0947\u0902', clearScenarios:'\u0938\u093e\u093e\u092b\u093e\u0902',
+    scenarioHint:'\u092a\u0930\u093f\u0935\u0930\u0930\u094d\u0924\u0928 \u0924\u0941\u0932\u0928\u093e \u0915\u0947 \u0932\u093f\u090f \u0906\u0915\u0932\u0928 \u0938\u0939\u0947\u091c\u0947\u0902\u0964',
     secStructure:'\u0905\u0928\u0941\u0936\u0902\u0938\u093f\u0924 \u092a\u0941\u0928\u0930\u094d\u092d\u0930\u0923 \u0938\u0902\u0930\u091a\u0928\u093e',
     outSt:'\u0938\u0902\u0930\u091a\u0928\u093e \u092a\u094d\u0930\u0915\u093e\u0930', outDim:'\u0906\u092e\u093e\u092f',
     secCost:'\u0932\u093e\u0917\u0924-\u0932\u093e\u092d \u0935\u093f\u0936\u094d\u0932\u0947\u0937\u0923',
@@ -1371,6 +1464,8 @@ var dict = {
     impactTitle:'\u091c\u0932 \u092a\u094d\u0930\u092d\u093e\u0935 \u0932\u0947\u0928\u094d\u0938', impactKicker:'\u090f\u0915 \u092a\u0930\u094d\u091c\u0928\u094d\u092f \u0935\u0930\u094d\u0937\u093e \u092a\u094d\u0930\u0924\u094d\u092f\u0947\u0915 \u0918\u0930\u093e\u0932\u094d\u092f\u093e\u091a\u093e',
     impactLitres:'\u0932\u093f\u091f\u0930 \u0938\u0902\u0917\u094d\u0930\u0939\u093f\u0924', impactDrums:'200 \u0932\u093f\u091f\u0930 \u0921\u094d\u0930\u092d', impactDays:'\u0918\u0930\u0917\u0941\u0924\u094d\u093f \u0926\u093f\u0935\u0938',
     impactCaption:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u0918\u0930\u0917\u0941\u0924\u094d\u093f \u092a\u093e\u0923\u094d\u092f \u091a\u093e \u0915\u0935\u0930',
+    scenarioTitle:'\u092a\u0930\u093f\u0926\u0943\u0936\u094d\u092f \u0935\u093e\u0920', saveScenario:'\u0935\u0930\u094d\u0924\u092e\u0930\u093e\u0928 \u091c\u0924\u0935\u093e', clearScenarios:'\u0938\u093e\u092b\u093e',
+    scenarioHint:'\u092a\u0930\u093f\u0935\u0930\u0930\u094d\u0924\u0928\u093e \u0924\u0941\u0932\u0928\u093e \u0915\u0930\u0923\u094d\u092f\u093e\u0938\u093e\u0920\u094d\u0920 \u092e\u0942\u0932\u094d\u092f\u092e\u093e\u092a\u0928 \u091c\u0924\u0935\u093e\u0964',
     secStructure:'\u0936\u093f\u092b\u093e\u0930\u0938 \u0915\u0947\u0932\u0947\u0932\u0940 \u092a\u0941\u0928\u0930\u094d\u092d\u0930\u0923 \u0930\u091a\u0928\u093e',
     outSt:'\u0930\u091a\u0928\u0947\u091a\u093e \u092a\u094d\u0930\u0915\u093e\u0930', outDim:'\u0906\u092e\u093e\u092a',
     secCost:'\u0916\u0930\u094d\u091a-\u092b\u093e\u092f\u0926\u093e \u0935\u093f\u0936\u094d\u0932\u0947\u0937\u0923',
@@ -1417,6 +1512,10 @@ function switchLanguage(lang) {
   set('lbl-impact-drums', t.impactDrums);
   set('lbl-impact-days', t.impactDays);
   set('impact-caption', t.impactCaption);
+  set('lbl-scenario-title', t.scenarioTitle);
+  set('btn-save-scenario', t.saveScenario);
+  set('btn-clear-scenarios', t.clearScenarios);
+  set('scenario-status', t.scenarioHint);
   set('lbl-sec-structure',t.secStructure);
   set('lbl-out-st',      t.outSt);
   set('lbl-out-dim',     t.outDim);
@@ -1461,6 +1560,102 @@ function updateImpactLens(d) {
     Math.min(coverage, 100) + '%';
   document.getElementById('impact-caption').textContent =
     coverage.toFixed(1) + '% of your household\'s annual water demand';
+}
+
+function getScenarioMemory() {
+  try {
+    var data = JSON.parse(localStorage.getItem(scenarioMemoryKey) || '[]');
+    return Array.isArray(data) ? data : [];
+  } catch (_) {
+    setScenarioStatus('Saved scenario data could not be read.');
+    return [];
+  }
+}
+
+function setScenarioStatus(message) {
+  document.getElementById('scenario-status').textContent = message;
+}
+
+function saveScenario() {
+  if (!currentReport || !currentReportMeta) {
+    setScenarioStatus('Generate an assessment before saving a scenario.');
+    return;
+  }
+  var memory = getScenarioMemory();
+  var scenario = {
+    id: Date.now(),
+    savedAt: new Date().toISOString(),
+    name: currentReportMeta.name,
+    roofArea: currentReportMeta.roofArea,
+    dwellers: currentReportMeta.dwellers,
+    runoffLitres: Number(currentReport.runoff.runoff_litres) || 0,
+    coverage: Number(currentReport.feasibility.coverage_percent) || 0,
+    cost: Number(currentReport.cost.total_cost_inr) || 0
+  };
+  memory.unshift(scenario);
+  memory = memory.slice(0, 5);
+  try {
+    localStorage.setItem(scenarioMemoryKey, JSON.stringify(memory));
+    setScenarioStatus('Scenario saved on this device.');
+    renderScenarioMemory();
+  } catch (_) {
+    setScenarioStatus('This browser blocked local scenario storage.');
+  }
+}
+
+function clearScenarioMemory() {
+  try {
+    localStorage.removeItem(scenarioMemoryKey);
+    setScenarioStatus('Scenario memory cleared.');
+    renderScenarioMemory();
+  } catch (_) {
+    setScenarioStatus('This browser blocked local scenario storage.');
+  }
+}
+
+function renderScenarioMemory() {
+  var memory = getScenarioMemory();
+  var comparison = document.getElementById('scenario-comparison');
+  var list = document.getElementById('scenario-list');
+  comparison.innerHTML = '';
+  list.innerHTML = '';
+  if (!memory.length) return;
+
+  if (memory.length > 1) {
+    var latest = memory[0];
+    var previous = memory[1];
+    var runoffDelta = previous.runoffLitres
+      ? ((latest.runoffLitres - previous.runoffLitres) / previous.runoffLitres) * 100
+      : 0;
+    var coverageDelta = latest.coverage - previous.coverage;
+    var comparisonText = document.createElement('div');
+    comparisonText.className = 'scenario-comparison';
+    comparisonText.textContent =
+      'Latest vs previous: runoff ' +
+      (runoffDelta >= 0 ? '+' : '') + runoffDelta.toFixed(1) + '%; coverage ' +
+      (coverageDelta >= 0 ? '+' : '') + coverageDelta.toFixed(1) + ' points.';
+    comparison.appendChild(comparisonText);
+  }
+
+  memory.forEach(function(scenario) {
+    var item = document.createElement('div');
+    item.className = 'scenario-item';
+    var name = document.createElement('div');
+    name.className = 'scenario-item-name';
+    name.textContent = scenario.name || 'Saved assessment';
+    var date = document.createElement('div');
+    date.className = 'scenario-item-date';
+    date.textContent = new Date(scenario.savedAt).toLocaleDateString('en-IN');
+    var meta = document.createElement('div');
+    meta.className = 'scenario-item-meta';
+    meta.textContent =
+      scenario.roofArea + ' m² roof · ' + scenario.dwellers +
+      ' dwellers · ' + scenario.coverage.toFixed(1) + '% coverage';
+    item.appendChild(name);
+    item.appendChild(date);
+    item.appendChild(meta);
+    list.appendChild(item);
+  });
 }
 
 function setVerdict(verdict) {
@@ -1560,6 +1755,12 @@ async function processComputation(e) {
     }
     var d = await res.json();
     var gw = d.groundwater || {};
+    currentReport = d;
+    currentReportMeta = {
+      name: name,
+      roofArea: roofArea,
+      dwellers: dwellers
+    };
 
     // report ref & meta
     document.getElementById('report-ref').textContent =
@@ -1621,6 +1822,8 @@ async function processComputation(e) {
     document.getElementById('panel-loading').classList.remove('visible');
   }
 }
+
+renderScenarioMemory();
 </script>
 </body>
 </html>

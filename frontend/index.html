@@ -154,6 +154,7 @@
       .runoff-row { align-items: flex-start; }
       .runoff-formula { display: none; }
       .report-header { padding: 1rem; }
+      .report-actions { grid-template-columns: 1fr; padding: 0 1rem 1rem; }
       .impact-lens-header { align-items: flex-start; flex-direction: column; gap: 0.25rem; }
       .impact-lens-kicker { text-align: left; }
       .impact-grid { grid-template-columns: 1fr; }
@@ -793,6 +794,20 @@
       gap: 0.5rem;
     }
     .btn-download:hover { background: var(--navy); color: white; border-color: var(--navy); }
+    .report-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      padding: 0 1.5rem 1.5rem;
+    }
+    .report-actions .btn-download { margin-top: 0; }
+    .share-status {
+      grid-column: 1 / -1;
+      min-height: 1rem;
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-align: center;
+    }
 
     /* scenario memory */
     .scenario-memory {
@@ -880,7 +895,7 @@
 
     /* ── PRINT ── */
     @media print {
-      .form-panel, .site-header, .gov-strip, .btn-download, .scenario-actions, .site-footer { display: none !important; }
+      .form-panel, .site-header, .gov-strip, .btn-download, .scenario-actions, .share-status, .site-footer { display: none !important; }
       .main-wrap { grid-template-columns: 1fr; padding: 0; }
       .report-card { box-shadow: none; border: none; }
       body { background: white; }
@@ -1162,11 +1177,16 @@
           <div class="scenario-list" id="scenario-list"></div>
         </div>
 
-        <div style="padding:0 1.5rem 1.5rem">
+        <div class="report-actions">
           <button class="btn-download" onclick="downloadPDF()" id="btn-download">
             <span>↓</span>
             <span id="lbl-download-btn">Download PDF Report</span>
           </button>
+          <button class="btn-download" type="button" onclick="copyShareSummary()" id="btn-share-summary">
+            <span>↗</span>
+            <span id="lbl-share-btn">Copy Share Summary</span>
+          </button>
+          <div class="share-status" id="share-status" aria-live="polite"></div>
         </div>
 
       </div><!-- /report-card -->
@@ -1410,6 +1430,7 @@ var dict = {
     impactCaption:'Annual household demand coverage',
     scenarioTitle:'Scenario Memory', saveScenario:'Save current', clearScenarios:'Clear',
     scenarioHint:'Save assessments to compare changes over time.',
+    shareBtn:'Copy Share Summary',
     secStructure:'Recommended Recharge Structure',
     outSt:'Structure Type', outDim:'Dimensions',
     secCost:'Cost-Benefit Analysis',
@@ -1438,6 +1459,7 @@ var dict = {
     impactCaption:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u0918\u0930\u0947\u0932\u0942 \u091c\u0932 \u092e\u093e\u0902\u0917',
     scenarioTitle:'\u092a\u0930\u093f\u0926\u0943\u0936\u094d\u092f \u092f\u093e\u0926\u093e', saveScenario:'\u0935\u0930\u094d\u0924\u092e\u0930\u093e\u0928 \u0938\u0939\u0947\u091c\u0947\u0902', clearScenarios:'\u0938\u093e\u093e\u092b\u093e\u0902',
     scenarioHint:'\u092a\u0930\u093f\u0935\u0930\u0930\u094d\u0924\u0928 \u0924\u0941\u0932\u0928\u093e \u0915\u0947 \u0932\u093f\u090f \u0906\u0915\u0932\u0928 \u0938\u0939\u0947\u091c\u0947\u0902\u0964',
+    shareBtn:'\u0938\u093e\u093e\u091c\u093e \u0938\u093e\u0930\u093e\u0902\u0936 \u0915\u0949\u092a\u0940 \u0915\u0930\u0947\u0902',
     secStructure:'\u0905\u0928\u0941\u0936\u0902\u0938\u093f\u0924 \u092a\u0941\u0928\u0930\u094d\u092d\u0930\u0923 \u0938\u0902\u0930\u091a\u0928\u093e',
     outSt:'\u0938\u0902\u0930\u091a\u0928\u093e \u092a\u094d\u0930\u0915\u093e\u0930', outDim:'\u0906\u092e\u093e\u092f',
     secCost:'\u0932\u093e\u0917\u0924-\u0932\u093e\u092d \u0935\u093f\u0936\u094d\u0932\u0947\u0937\u0923',
@@ -1466,6 +1488,7 @@ var dict = {
     impactCaption:'\u0935\u093e\u0930\u094d\u0937\u093f\u0915 \u0918\u0930\u0917\u0941\u0924\u094d\u093f \u092a\u093e\u0923\u094d\u092f \u091a\u093e \u0915\u0935\u0930',
     scenarioTitle:'\u092a\u0930\u093f\u0926\u0943\u0936\u094d\u092f \u0935\u093e\u0920', saveScenario:'\u0935\u0930\u094d\u0924\u092e\u0930\u093e\u0928 \u091c\u0924\u0935\u093e', clearScenarios:'\u0938\u093e\u092b\u093e',
     scenarioHint:'\u092a\u0930\u093f\u0935\u0930\u0930\u094d\u0924\u0928\u093e \u0924\u0941\u0932\u0928\u093e \u0915\u0930\u0923\u094d\u092f\u093e\u0938\u093e\u0920\u094d\u0920 \u092e\u0942\u0932\u094d\u092f\u092e\u093e\u092a\u0928 \u091c\u0924\u0935\u093e\u0964',
+    shareBtn:'\u0936\u0947\u0905\u0930 \u0938\u093e\u0930\u0930\u0902\u0936 \u0915\u0949\u092a\u0940 \u0915\u0930\u093e',
     secStructure:'\u0936\u093f\u092b\u093e\u0930\u0938 \u0915\u0947\u0932\u0947\u0932\u0940 \u092a\u0941\u0928\u0930\u094d\u092d\u0930\u0923 \u0930\u091a\u0928\u093e',
     outSt:'\u0930\u091a\u0928\u0947\u091a\u093e \u092a\u094d\u0930\u0915\u093e\u0930', outDim:'\u0906\u092e\u093e\u092a',
     secCost:'\u0916\u0930\u094d\u091a-\u092b\u093e\u092f\u0926\u093e \u0935\u093f\u0936\u094d\u0932\u0947\u0937\u0923',
@@ -1524,6 +1547,7 @@ function switchLanguage(lang) {
   set('lbl-out-c2',      t.outC2);
   set('lbl-out-c3',      t.outC3);
   set('lbl-download-btn',t.downloadBtn);
+  set('lbl-share-btn', t.shareBtn);
 }
 
 // ── helpers ──────────────────────────────────────────────────
@@ -1676,6 +1700,51 @@ function downloadPDF() {
   document.title = 'WAVES_Report_' + name.replace(/\s+/g,'_') + '_' + new Date().toISOString().slice(0,10);
   window.print();
   document.title = orig;
+}
+
+function copyTextFallback(text) {
+  var textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.setAttribute('readonly', '');
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  var copied = document.execCommand('copy');
+  document.body.removeChild(textarea);
+  return copied;
+}
+
+async function copyShareSummary() {
+  var status = document.getElementById('share-status');
+  if (!currentReport || !currentReportMeta) {
+    status.textContent = 'Generate an assessment before copying a summary.';
+    return;
+  }
+  var d = currentReport;
+  var summary =
+    'WAVES Rainwater Assessment\n' +
+    'Roof: ' + currentReportMeta.roofArea + ' m²\n' +
+    'Dwellers: ' + currentReportMeta.dwellers + '\n' +
+    'Annual runoff: ' + d.runoff.runoff_cubic_metres + ' m³\n' +
+    'Demand coverage: ' + d.feasibility.coverage_percent + '%\n' +
+    'Verdict: ' + d.feasibility.verdict.replace(/_/g, ' ') + '\n' +
+    'Structure: ' + fmtStructure(d.structure.structure_type) + '\n' +
+    'Construction cost: ' + inr(d.cost.total_cost_inr);
+  try {
+    var copied = false;
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(summary);
+      copied = true;
+    } else {
+      copied = copyTextFallback(summary);
+    }
+    status.textContent = copied
+      ? 'Summary copied. Personal and location details were omitted.'
+      : 'Copy failed. Please select and copy the report manually.';
+  } catch (_) {
+    status.textContent = 'Copy failed. Please select and copy the report manually.';
+  }
 }
 
 // ── loading messages ─────────────────────────────────────────
